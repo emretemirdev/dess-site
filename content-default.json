@@ -1,0 +1,211 @@
+{
+ "hero": {
+  "title": "Fikirlerinizin dijital aynası.",
+  "subtitle": "Sosyal medya yönetimi, fotoğraf ve video prodüksiyonu, grafik tasarım ve reklam yönetimini tek çatı altında sunan İstanbul merkezli bir kreatif ajansıyız."
+ },
+ "manifesto": {
+  "text": "Takip edilen markalar tesadüf değildir; doğru içeriğin, doğru görsel dilin ve doğru zamanlamanın sonucudur.",
+  "small": "Çekimden kurguya, tasarımdan reklama kadar tüm süreç Şişli'deki stüdyomuzda, tek bir ekip tarafından yürütülür."
+ },
+ "about": {
+  "lede": "Dess Creative olarak, markaların kimliğini en doğru şekilde yansıtarak varlıklarını dijital dünyaya taşıyan bir sosyal medya ve kreatif prodüksiyon ajansıyız.",
+  "p1": "Bizim için iyi bir iletişim; yapay kalıplardan uzak, markanın kendi ruhunu ve kültürünü yansıtan özgün bir dille başlar. Stratejiyi estetikle, kurguyu ise hayatın içinden gelen gerçek hikayelerle birleştiriyoruz.",
+  "p2": "Sosyal medya yönetiminden video prodüksiyona, fotoğraf çekimlerinden marka kimliği tasarımlarına kadar tüm süreçleri birbirini besleyen bütüncül bir bakış açısıyla ele alıyoruz.",
+  "close": "Kısacası; markanızın sosyal medyasını yönetmekle yetinmiyor, ona dijital dünyada yaşayan, konuşan ve iz bırakan bir kimlik kazandırıyoruz.",
+  "highlight": "yaşayan, konuşan ve iz bırakan"
+ },
+ "clients": [
+  "Wish Fried Chicken",
+  "Liminal",
+  "Ginkgo",
+  "Nevada Coffee",
+  "Vona",
+  "Türkmenler Yapı",
+  "Bonni",
+  "Kahve Saati",
+  "Pesto Verde",
+  "Doz"
+ ],
+ "projects": [
+  {
+   "id": "wish",
+   "name": "Wish Fried Chicken",
+   "sector": "Fast food",
+   "cats": [
+    "produksiyon",
+    "sosyal"
+   ],
+   "img": "",
+   "text": "Wish Fried Chicken için menüdeki ürünleri stüdyo ortamında tek tek çektik; ürünü merkeze alan, iştah açıcı bir görsel dil oluşturduk ve reels içeriklerini kurguladık.",
+   "done": [
+    "Ürün ve menü çekimi",
+    "Reels çekimi ve kurgu",
+    "Feed kurgusu"
+   ]
+  },
+  {
+   "id": "ginkgo",
+   "name": "Ginkgo",
+   "sector": "Restoran & bar",
+   "cats": [
+    "produksiyon",
+    "sosyal"
+   ],
+   "img": "",
+   "text": "Ginkgo'nun loş ve kırmızı tonlardaki atmosferini koruyarak mekân ve bar çekimlerini gerçekleştirdik.",
+   "done": [
+    "Mekân çekimi",
+    "Atmosfer videoları",
+    "Aylık içerik takvimi"
+   ]
+  },
+  {
+   "id": "nevada",
+   "name": "Nevada Coffee",
+   "sector": "Termos & aksesuar",
+   "cats": [
+    "produksiyon",
+    "tasarim"
+   ],
+   "img": "",
+   "text": "Nevada Coffee'nin termos koleksiyonu için taş dokular ve doğal gölgelerle bir set kurguladık; tüm renk seçeneklerini tek bir kompozisyonda bir araya getirdik.",
+   "done": [
+    "Stüdyo ürün çekimi",
+    "Set tasarımı",
+    "E-ticaret görselleri"
+   ]
+  },
+  {
+   "id": "vona",
+   "name": "Vona",
+   "sector": "Restoran",
+   "cats": [
+    "produksiyon",
+    "sosyal",
+    "reklam"
+   ],
+   "img": "",
+   "text": "Vona'nın tabak ve kokteyllerini çektik; aynı prodüksiyondan reklam kampanyalarında kullanılacak kreatifleri de ürettik.",
+   "done": [
+    "Yemek ve kokteyl çekimi",
+    "Rezervasyon reklam kreatifleri",
+    "Hikâye şablonları"
+   ]
+  },
+  {
+   "id": "turkmenler",
+   "name": "Türkmenler Yapı",
+   "sector": "Yapı & banyo",
+   "cats": [
+    "produksiyon",
+    "tasarim"
+   ],
+   "img": "",
+   "text": "Türkmenler Yapı'nın showroom'unda banyo ürünlerini, malzeme dokusunu ön plana çıkaran bir ışık kurgusuyla fotoğrafladık.",
+   "done": [
+    "Showroom çekimi",
+    "Ürün tanıtım videosu",
+    "Katalog görselleri"
+   ]
+  },
+  {
+   "id": "bonni",
+   "name": "Bonni",
+   "sector": "Burger",
+   "cats": [
+    "sosyal",
+    "tasarim",
+    "produksiyon"
+   ],
+   "img": "",
+   "text": "Bonni için ekip tişörtlerini tasarladık; mutfağın temposunu yansıtan kamera arkası içerikleri ürettik.",
+   "done": [
+    "Ekip tişörtü tasarımı",
+    "Kamera arkası reels",
+    "Sosyal medya yönetimi"
+   ]
+  }
+ ],
+ "services": [
+  {
+   "title": "Sosyal medya yönetimi",
+   "text": "İçerik planlamasından paylaşıma, yorum ve mesaj yönetiminden aylık raporlamaya kadar hesabınızın tüm sürecini üstleniyoruz.",
+   "tags": [
+    "İçerik planlaması",
+    "Paylaşım yönetimi",
+    "Topluluk yönetimi",
+    "Aylık rapor"
+   ]
+  },
+  {
+   "title": "Fotoğraf & video prodüksiyon",
+   "text": "Ürün, yemek ve mekân çekimlerini kendi stüdyomuzda ya da işletmenizde gerçekleştiriyoruz. Kurgu ve renk düzenlemesi de ekibimiz tarafından yapılır.",
+   "tags": [
+    "Ürün çekimi",
+    "Yemek & mekân",
+    "Reels",
+    "Kamera arkası",
+    "Kurgu & renk"
+   ]
+  },
+  {
+   "title": "Grafik tasarım",
+   "text": "Logodan menüye, ambalajdan sosyal medya şablonlarına kadar markanızın tüm temas noktalarını tutarlı bir görsel dille tasarlıyoruz.",
+   "tags": [
+    "Logo & kimlik",
+    "Menü & ambalaj",
+    "Merch",
+    "Sosyal medya şablonları"
+   ]
+  },
+  {
+   "title": "Reklam yönetimi",
+   "text": "Instagram, Facebook ve Google reklamlarınızı hedef kitle, bütçe ve kreatif testleriyle yönetiyor; sonuçları her ay şeffaf bir raporla paylaşıyoruz.",
+   "tags": [
+    "Meta reklamları",
+    "Google Ads",
+    "Kreatif testleri",
+    "Aylık rapor"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Tanışma",
+   "text": "Markanızı, hedeflerinizi ve mevcut durumunuzu birlikte değerlendiriyoruz."
+  },
+  {
+   "title": "Strateji",
+   "text": "Görsel dili, içerik planını ve çekim takvimini hazırlayıp onayınıza sunuyoruz."
+  },
+  {
+   "title": "Prodüksiyon",
+   "text": "Onayınızın ardından çekim, kurgu ve tasarım süreçlerini tamamlıyoruz."
+  },
+  {
+   "title": "Yayın ve raporlama",
+   "text": "İçerikleri yayınlıyor, reklamları yönetiyor ve her ay sonuçları sizinle değerlendiriyoruz."
+  }
+ ],
+ "contact": {
+  "whatsapp": "",
+  "email": "hello@desscreative.com",
+  "instagram": "desscreativeportfolyo",
+  "linkedin": "https://www.linkedin.com/company/dess-creative",
+  "address": "Meşrutiyet Mah. Hrant Dink Sok. No:27\n34360 Şişli / İstanbul"
+ },
+ "sectors": [
+  "Restoran & kafe",
+  "Ürün & e-ticaret",
+  "Güzellik & bakım",
+  "Yapı & mimari",
+  "Başka bir şey"
+ ],
+ "budgets": [
+  "25.000 ₺ altı",
+  "25.000 – 50.000 ₺",
+  "50.000 – 100.000 ₺",
+  "100.000 ₺ üzeri",
+  "Henüz bilmiyorum"
+ ]
+}

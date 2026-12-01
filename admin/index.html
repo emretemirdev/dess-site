@@ -218,7 +218,7 @@ details.more>.card{border:0;margin:0;padding-top:0}
       <button role="tab" data-tab="stats" aria-selected="false">İstatistik</button>
       <button role="tab" data-tab="works" aria-selected="true">İşler</button>
       <button role="tab" data-tab="blog" aria-selected="false">Blog</button>
-      <button role="tab" data-tab="texts" aria-selected="false">Metinler ve showreel</button>
+      <button role="tab" data-tab="texts" aria-selected="false">Metinler</button>
       <button role="tab" data-tab="services" aria-selected="false">Hizmetler ve süreç</button>
       <button role="tab" data-tab="contact" aria-selected="false">İletişim ve teklif</button>
       <button role="tab" data-tab="clients" aria-selected="false">Müşteriler</button>
@@ -394,7 +394,6 @@ function setTarget(target,url){
   if(kind==='bcover')P[selP].cover=url;
   if(kind==='seo'){setPath(S,`seo.${a}.image`,url)}
   if(kind==='logo')clients()[+a].logo=url;
-  if(kind==='reelposter'){S.showreel=S.showreel||{};S.showreel.poster=url}
   setDirty();render();
 }
 function clearTarget(target){const [kind,a]=target.split(':');
@@ -413,15 +412,14 @@ function render(){
   if(tab==='clients')return renderClients();
   if(tab==='seo')return renderSeo();
   if(tab==='texts'){const st=S.stats||[],est=(S.en&&S.en.stats)||[];
-    Pn.innerHTML=`<h2>Metinler ve showreel</h2><p class="lead">Ana sayfadaki başlık, paragraflar ve showreel videosu.</p>${enNote()}
+    Pn.innerHTML=`<h2>Metinler</h2><p class="lead">Ana sayfadaki başlık ve paragraflar.</p>${enNote()}
     <div class="card"><h3>Giriş ekranı</h3>${field('Büyük başlık','hero.title')}${field('Alt metin','hero.subtitle','area')}</div>
-    ${L==='tr'?showreelCard():''}
     <div class="card"><h3>Büyük cümle (kaydırdıkça beyazlaşan)</h3>${field('Cümle','manifesto.text','area')}${field('Altındaki küçük metin','manifesto.small','area')}</div>
     <div class="card"><h3>Hakkında</h3>${field('Giriş cümlesi (büyük)','about.lede','area')}<div class="grid2"><div>${field('1. paragraf','about.p1','area')}</div><div>${field('2. paragraf','about.p2','area')}</div></div>${field('Kapanış cümlesi','about.close','area')}${field('Kapanışta sarı yapılacak kısım','about.highlight','text','Kapanış cümlesinin içinden birebir aynı yazılmalı.')}</div>
     <div class="card"><h3>Rakamlar</h3><p class="hint" style="margin:-6px 0 14px">Hakkında bölümünde büyük sarı rakamlar olarak görünür. Boş bırakılan satır gösterilmez.</p>
       ${[0,1,2].map(i=>`<div class="grid2"><div><label>Rakam<input type="text" ${L==='en'?'disabled':''} data-stat="${i}:v" value="${esc(st[i]?.v||'')}"></label></div><div><label>Açıklama<input type="text" data-stat="${i}:l" value="${esc(L==='en'?(est[i]?.l||''):(st[i]?.l||''))}"${L==='en'?` placeholder="${esc(st[i]?.l||'')}"`:''}></label></div></div>`).join('')}</div>
     <div class="card"><h3>Hizmetler girişi</h3>${field('Hizmetler başlığının yanındaki metin','servicesLead','area')}</div>`;
-    previewVideo();}
+  }
   if(tab==='services')renderServices();
   if(tab==='contact')Pn.innerHTML=`<h2>İletişim ve teklif</h2><p class="lead">İletişim bölümü ve teklif sihirbazı ayarları.</p>${enNote()}
     ${L==='tr'?`<div class="card"><h3>İletişim bilgileri</h3><div class="grid2">
@@ -433,18 +431,12 @@ function render(){
     <div class="card"><h3>Teklif sihirbazı seçenekleri</h3><div class="grid2"><div>${lineField('Sektörler','sectors','Her satıra bir seçenek.')}</div><div>${lineField('Aylık bütçe aralıkları','budgets','Her satıra bir seçenek.')}</div></div></div>`;
 }
 
-/* ---------- showreel ve video ---------- */
+/* ---------- proje videosu ---------- */
 const V=u=>window.DessVideo?window.DessVideo.videoHtml(u,{title:'Önizleme'}):'';
-function showreelCard(){const u=S.showreel?.url||'';
-  return `<div class="card"><h3>Showreel</h3>
-    <div class="vidbox" id="reelPrev"${u?'':' hidden'}></div>
-    ${field('Video bağlantısı','showreel.url','url','YouTube veya Vimeo bağlantısı yapıştırın ya da aşağıdan video dosyası yükleyin. Doluysa ana sayfada "Showreel’i izle" düğmesi çıkar.',true)}
-    ${videoUploader('reel')}</div>`}
 const videoUploader=(target)=>`<div class="row"><label class="btn" style="margin:0">Video dosyası yükle<input type="file" data-vup="${target}" accept="video/mp4,video/webm,video/quicktime" hidden></label><span class="state" data-vst="${target}"></span></div>
   <div class="prog" data-vprog="${target}" hidden><i></i></div><p class="hint" style="margin:10px 0 0">MP4 önerilir, en fazla 300 MB. Uzun videolar için YouTube/Vimeo bağlantısı daha az depolama ve trafik kullanır.</p>`;
-function previewVideo(){const box=$('#reelPrev');if(box){const u=S.showreel?.url||'';box.hidden=!V(u);box.innerHTML=V(u)}
-  const pv=$('#pvidPrev');if(pv){const u=S.projects[sel]?.video||'';pv.hidden=!V(u);pv.innerHTML=V(u)}}
-$('#panel').addEventListener('change',e=>{if(e.target.dataset.k==='showreel.url'||e.target.dataset.p==='video')previewVideo()});
+function previewVideo(){const pv=$('#pvidPrev');if(pv){const u=S.projects[sel]?.video||'';pv.hidden=!V(u);pv.innerHTML=V(u)}}
+$('#panel').addEventListener('change',e=>{if(e.target.dataset.p==='video')previewVideo()});
 let blobClient=null;
 async function uploadVideo(file,target){
   const st=$(`[data-vst="${target}"]`),pr=$(`[data-vprog="${target}"]`);
@@ -453,9 +445,9 @@ async function uploadVideo(file,target){
     st.textContent='Hazırlanıyor…';pr.hidden=false;
     blobClient=blobClient||await import('https://esm.sh/@vercel/blob@2.9.0/client');
     const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
-    const r=await blobClient.upload(`uploads/${target==='reel'?'showreel':slugify(S.projects[sel]?.name||'video',40)}.${ext}`,file,{access:'public',handleUploadUrl:'/api/media?client=1',headers:{authorization:'Bearer '+token},multipart:file.size>50*1024*1024,
+    const r=await blobClient.upload(`uploads/${slugify(S.projects[sel]?.name||'video',40)}.${ext}`,file,{access:'public',handleUploadUrl:'/api/media?client=1',headers:{authorization:'Bearer '+token},multipart:file.size>50*1024*1024,
       onUploadProgress:p=>{pr.firstChild.style.width=p.percentage+'%';st.textContent=`Yükleniyor… %${Math.round(p.percentage)}`}});
-    if(target==='reel'){S.showreel=S.showreel||{};S.showreel.url=r.url}else S.projects[sel].video=r.url;
+    S.projects[sel].video=r.url;
     setDirty();render();toast('Video yüklendi. Yayınlamak için Kaydet’e basın.');
   }catch(err){st.textContent='';pr.hidden=true;toast('Video yüklenemedi: '+err.message,true)}
 }

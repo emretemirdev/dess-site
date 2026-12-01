@@ -33,7 +33,7 @@ const EN = {
   'meta.desc': 'Dess Creative &amp; Studio is an Istanbul-based creative agency for social media management, photo and video production, 3D and motion, graphic design and ad management.',
   'nav.work': 'Work', 'nav.about': 'About', 'nav.services': 'Services', 'nav.blog': 'Blog', 'nav.contact': 'Contact',
   'nav.lang': 'TR', 'nav.langLabel': 'Türkçe sürüm', 'nav.quote': 'Get a quote', 'nav.homeLabel': 'Dess Creative &amp; Studio, back to top',
-  'hero.cta': 'Tell us about your project', 'hero.work': 'Our work', 'hero.scroll': 'Scroll', 'hero.reel': 'Watch the showreel', 'reel.close': 'Close',
+  'hero.cta': 'Tell us about your project', 'hero.work': 'Our work', 'hero.scroll': 'Scroll',
   'clients.label': 'Brands we work with', 'work.title': 'Selected work', 'work.filter': 'Filter work',
   'about.tag': 'About', 'about.title': 'Who we are', 'svc.title': 'Services',
   'blog.title': 'From the blog', 'blog.all': 'All posts',

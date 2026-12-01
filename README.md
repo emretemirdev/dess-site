@@ -87,7 +87,7 @@ Panelde ziyaretçi, sayfa görüntüleme, teklif talebi ve dönüşüm oranı; g
 - **Geçmiş:** Son 20 kaydı kimin, ne zaman yaptığını gösterir. "Bu sürümü aç" eski hali panele yükler; siteye dönmesi için Kaydet'e basılır.
 - **SEO:** Ana sayfa, işler ve blog için Google başlığı, açıklaması ve paylaşım görseli. Her iş ve yazının kendi SEO alanı kendi ekranında.
 - **Görseller:** Yüklenen tüm dosyalar, kullanılıp kullanılmadıkları ve boyutları. Kullanılmayanlar topluca silinebilir. Görsel alanlarındaki "Kütüphaneden seç" ile tekrar kullanılır.
-- **Showreel:** Metinler ve showreel sekmesinde YouTube/Vimeo bağlantısı ya da video dosyası (300 MB'a kadar). Doluysa ana sayfada "Showreel'i izle" düğmesi çıkar. İşlere de ayrı video eklenebilir.
+- **Proje videosu:** Her işe YouTube/Vimeo bağlantısı ya da video dosyası (300 MB'a kadar) eklenebilir; proje sayfasında oynar.
 - **Müşteriler:** Her müşteriye logo (saydam PNG önerilir) ve "Beyaz göster" seçeneği.
 - **Zamanlı yayın:** Blogda "Yayında" işaretli bir yazının tarihi ileri bir gün seçilirse, yazı o gün İstanbul saatiyle kendiliğinden yayına girer.
 - **Talepler:** Durum, iç notlar (müşteri görmez) ve hazır yanıt şablonları. Şablonda `{ad}` ve `{marka}` otomatik doldurulur; WhatsApp'ta veya e-postada tek tıkla açılır.

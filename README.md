@@ -16,7 +16,8 @@
 | `api/blog.js` | `/blog` ve `/blog/yazi-adresi` sayfalarını sunucuda üretir (Google ve paylaşım önizlemeleri için). |
 | `api/sitemap.js` | `/sitemap.xml` — Google için site haritası (iki dil, işler ve yazılar dahil). |
 | `api/work.js` | `/isler`, `/isler/proje-adresi` ve İngilizceleri `/en/work/...` sayfalarını sunucuda üretir. |
-| `api/leads.js` | Teklif sihirbazından gelen talepleri şifreleyerek kaydeder, info adresine e-posta bildirimi gönderir (Natro SMTP); panelde listeler. |
+| `api/leads.js` | Teklif sihirbazından gelen talepleri şifreleyerek kaydeder ve panelde listeler. |
+| `lib/notify.js` | Yeni talebi FormSubmit ile bildirim e-postasına gönderir. |
 | `api/_legal.js` | `/kvkk` aydınlatma metni ve `/en/privacy` (blog.js üzerinden sunulur). |
 | `api/_layout.js` | Sunucu sayfalarının ortak menüsü, alt bilgisi ve stilleri. |
 | `api/_seed-posts.js` | İlk blog yazıları; panelden ilk "Kaydet"te depoya taşınır. |
@@ -61,12 +62,11 @@ Proje → **Settings → Environment Variables**:
 Ortam değişkenleri yeni yayında devreye girer: **Deployments → son yayın → ⋯ → Redeploy**.
 
 ### 5. Teklif e-posta bildirimi
-Form doldurulunca bildirim, ajansın kendi kurumsal e-postası (Natro, `mail.kurumsaleposta.com`) üzerinden **info adresinden info adresine** gider. Başka bir servis kullanılmaz, kimseye ayrıca e-posta gitmez.
-1. Proje → **Settings → Environment Variables** → `SMTP_PASS` = info e-posta hesabının şifresi (Sensitive, Production).
-2. **Deployments → son yayın → ⋯ → Redeploy**.
-3. Panelde **Talepler** sekmesindeki **Deneme e-postası gönder** ile kontrol edin.
+Form doldurulunca "yeni talep var" e-postası, panelde **İletişim ve teklif → Bildirim e-postası** alanındaki adrese (varsayılan `info@desscreative.com.tr`) gider. Ücretsiz **FormSubmit** hizmeti kullanılır; üyelik, şifre veya ayar gerekmez.
 
-Varsayılan adres `info@desscreative.com.tr`. Farklıysa `SMTP_USER` (gönderen hesap) ve isterseniz `LEAD_EMAIL_TO` (alıcı) ekleyin. E-posta kurulmasa da talepler kaybolmaz; panelde görünür.
+**Bir kerelik onay:** İlk talepte (ya da paneldeki **Deneme bildirimi gönder** ile) o adrese FormSubmit'ten **"Activate Form"** başlıklı bir e-posta gelir. İçindeki düğmeye bir kez basın; sonraki tüm talepler doğrudan gelir. Gelen e-postada "Yanıtla"ya basınca, müşteri e-posta bıraktıysa doğrudan ona yazılır.
+
+Bildirim e-postası gelmese bile talepler kaybolmaz; panelde **Talepler** sekmesinde görünür.
 
 ### 6. Ziyaretçi istatistiği
 1. Proje → **Analytics** → **Enable** (çerez kullanmaz). Sitedeki sayaç kodu hazır.

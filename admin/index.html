@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script type="module" src="/lib/md.js"></script>
 <script type="module" src="/lib/video.js"></script>
+<script type="module" src="/lib/notify.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#272A2B;--bg2:#1F2223;--card:#2F3334;--ink:#F7F6F1;--mute:#A4A7A7;--y:#FBEB16;--line:#3B3F41;--red:#FF6B5E;--ok:#7BD88F}
 *{box-sizing:border-box;min-width:0}
@@ -239,7 +240,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const CATS={sosyal:'Sosyal medya',produksiyon:'Fotoğraf & video',tasarim:'Grafik tasarım',motion:'3D & motion',reklam:'Reklam'};
 const TOKEN_KEY='dess_admin_token',USER_KEY='dess_admin_user';
 let token=null,ME=null;try{token=sessionStorage.getItem(TOKEN_KEY);ME=JSON.parse(sessionStorage.getItem(USER_KEY)||'null')}catch{}
-let S=null,P=[],dirty=false,tab='works',sel=0,selP=0,L='tr',LEADS=null,TEMPLATES=[],EMAIL_ON=false,MAIL_TO='',TODAY='';
+let S=null,P=[],dirty=false,tab='works',sel=0,selP=0,L='tr',LEADS=null,TEMPLATES=[],TODAY='';
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const fmtDT=d=>{try{return new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(d))}catch{return d||''}};
 const fmtD=d=>{try{return new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',year:'numeric'}).format(new Date(d+'T12:00:00'))}catch{return d||''}};
@@ -428,7 +429,7 @@ function render(){
       <div>${field('E-posta','contact.email','email','Sitede iletişim adresi olarak görünür.')}</div>
       <div>${field('Instagram kullanıcı adı','contact.instagram','text','@ olmadan, örn. desscreativeportfolyo')}</div>
       <div>${field('LinkedIn adresi','contact.linkedin','url','https:// ile başlamalı.')}</div></div>
-      ${field('Adres','contact.address','area')}${field('Şirket unvanı','contact.company','text','KVKK aydınlatma metninde veri sorumlusu olarak görünür. Ticaret sicilindeki tam unvanı yazın.')}</div>`:''}
+      ${field('Adres','contact.address','area')}${field('Bildirim e-postası','contact.notify','email','Sitede form doldurulunca “yeni talep var” e-postası bu adrese gider. Değiştirirseniz yeni adrese gelen “Activate Form” e-postasını bir kez onaylayın.')}<div class="row" style="margin:-4px 0 16px"><button class="btn sm" type="button" data-ntest>Deneme bildirimi gönder</button></div>${field('Şirket unvanı','contact.company','text','KVKK aydınlatma metninde veri sorumlusu olarak görünür. Ticaret sicilindeki tam unvanı yazın.')}</div>`:''}
     <div class="card"><h3>Teklif sihirbazı seçenekleri</h3><div class="grid2"><div>${lineField('Sektörler','sectors','Her satıra bir seçenek.')}</div><div>${lineField('Aylık bütçe aralıkları','budgets','Her satıra bir seçenek.')}</div></div></div>`;
 }
 
@@ -749,10 +750,16 @@ function renderServices(){
 }
 
 /* ---------- talepler ---------- */
+const notifyNote=()=>{const to=S.contact?.notify||'';return to?`<div class="ennote" style="background:#1f3a26;border-color:#2f6b3f;color:#cdeed5">Yeni talepler <b>${esc(to)}</b> adresine e-postayla bildiriliyor. İlk bildirimden önce o adrese gelen <b>“Activate Form”</b> e-postasındaki düğmeye bir kez basın; sonrası kendiliğinden gelir. <button class="btn sm" type="button" data-ntest style="margin-left:8px">Deneme bildirimi gönder</button></div>`
+  :'<div class="ennote"><b>E-posta bildirimi kapalı.</b> İletişim ve teklif sekmesine bir bildirim e-postası yazıp kaydedin.</div>'};
+async function testNotify(btn){const to=S.contact?.notify;if(!to||!window.DessNotify)return;btn.disabled=true;const t=btn.textContent;btn.textContent='Gönderiliyor…';
+  const ok=await window.DessNotify.notifyLead(to,{name:'Deneme talebi',brand:'Panel testi',contact:ME?.name||'Panel',note:'Bu bir deneme bildirimidir.',lang:'tr',answers:[]});
+  toast(ok?`Gönderildi. ${to} kutusunu kontrol edin; ilk seferde “Activate Form” e-postası gelir, ona onay verin.`:'Gönderilemedi. Reklam engelleyiciyi kapatıp tekrar deneyin.',!ok);btn.disabled=false;btn.textContent=t}
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-ntest]');if(b)testNotify(b)});
 const ST={new:'Yeni',contacted:'Görüşüldü',offered:'Teklif verildi',won:'Anlaşıldı',lost:'Olmadı'};
 function badgeLeads(){const n=(LEADS||[]).filter(x=>x.status==='new'&&!x.error).length;const b=$('#leadCount');b.textContent=n;b.hidden=!n}
 async function loadLeads(silent){
-  try{const j=await api('/api/leads');LEADS=j.leads||[];TEMPLATES=j.templates||[];EMAIL_ON=!!j.email;MAIL_TO=j.mailTo||'';badgeLeads();if(tab==='leads')renderLeads()}
+  try{const j=await api('/api/leads');LEADS=j.leads||[];TEMPLATES=j.templates||[];badgeLeads();if(tab==='leads')renderLeads()}
   catch(err){if(!silent)toast('Talepler yüklenemedi: '+err.message,true)}
 }
 const phoneOf=c=>{let d=String(c||'').replace(/\D/g,'');if(d.startsWith('0'))d='9'+d;else if(d.length===10)d='90'+d;return d};
@@ -763,7 +770,7 @@ function renderLeads(){
   const Pn=$('#panel');
   if(!LEADS){Pn.innerHTML='<h2>Talepler</h2><p class="lead">Yükleniyor…</p>';loadLeads();return}
   Pn.innerHTML=`<h2>Talepler</h2><p class="lead">Sitedeki teklif sihirbazından gelen talepler. Durum, not ve şablon değişiklikleri hemen kaydedilir.</p>
-    ${EMAIL_ON?`<div class="ennote" style="background:#1f3a26;border-color:#2f6b3f;color:#cdeed5">Yeni talepler <b>${esc(MAIL_TO)}</b> adresine e-postayla bildiriliyor. <button class="btn sm" type="button" id="mailTest" style="margin-left:8px">Deneme e-postası gönder</button></div>`:'<div class="ennote"><b>E-posta bildirimi kapalı.</b> Yeni talepler burada görünür ama e-posta gitmez. Açmak için Vercel\'de <b>SMTP_PASS</b> ortam değişkenine info e-posta hesabının şifresini girin (README\'de adımlar var).</div>'}
+    ${notifyNote()}
     <div class="row" style="margin-bottom:16px"><button class="btn sm" type="button" id="lRefresh">Yenile</button>${LEADS.length?'<button class="btn sm" type="button" id="lCsv">Excel için indir (CSV)</button>':''}</div>
     <details class="more"><summary>Hazır yanıt şablonları (${TEMPLATES.length})</summary><div class="card">
       <p class="hint" style="margin:0 0 14px"><b>{ad}</b> kişinin adıyla, <b>{marka}</b> markasıyla değiştirilir. Taleplerdeki "Hazır yanıt" ile WhatsApp'ta ya da e-postada açılır.</p>
@@ -797,7 +804,6 @@ $('#panel').addEventListener('keydown',e=>{if(e.target.dataset.nin!=null&&e.key=
 $('#panel').addEventListener('click',async e=>{
   if(tab!=='leads')return;const el=e.target;
   if(el.id==='lRefresh'){LEADS=null;renderLeads();return}
-  if(el.id==='mailTest'){el.disabled=true;el.textContent='Gönderiliyor…';try{await api('/api/leads?test=1',{method:'POST',body:'{}'});toast(`Deneme e-postası ${MAIL_TO} adresine gönderildi.`)}catch(err){toast(err.message,true)}el.disabled=false;el.textContent='Deneme e-postası gönder';return}
   if(el.id==='tAdd'){TEMPLATES.push({id:'t'+Date.now().toString(36),name:'Yeni şablon',text:'Merhaba {ad}, '});renderLeads();$('details.more').open=true;return}
   if(el.dataset.tdel!=null){TEMPLATES.splice(+el.dataset.tdel,1);renderLeads();$('details.more').open=true;return}
   if(el.id==='tSave'){try{const j=await api('/api/leads',{method:'PUT',body:JSON.stringify({templates:TEMPLATES})});TEMPLATES=j.templates;toast('Şablonlar kaydedildi.');renderLeads()}catch(err){toast(err.message,true)}return}

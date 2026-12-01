@@ -7,6 +7,7 @@
 | `tpl/home.html` | Ana sayfa şablonu. `api/home.js` bunu güncel içerik ve SEO etiketleriyle doldurup `/` adresinde sunar. `tpl/home-en.html` İngilizcesidir (üretilir). |
 | `admin/index.html` | Yönetim paneli (`siteadresi.com/admin`). |
 | `api/login.js` | Kullanıcı adı + şifreyle giriş, 12 saatlik oturum anahtarı. |
+| `api/stats.js` | Panelin İstatistik sekmesi için Vercel Web Analytics verisini okur (VERCEL_TOKEN). |
 | `api/team.js` | Ekip üyeleri (ekle, rol, şifre sıfırla, erişimi kapat) ve hareket geçmişi. |
 | `api/home.js` | Ana sayfayı sunucuda üretir (SEO, paylaşım görseli, önizleme). |
 | `api/media.js` | Görsel/video yükleme, kütüphane listesi, silme; büyük dosyalar doğrudan depoya yüklenir. |
@@ -26,7 +27,7 @@
 | `content-default.json` | Varsayılan içerik (TR + `en` altında İngilizce). Panel ilk açılışta bunu temel alır. |
 | `scripts/build.mjs` | `index.html`, `en/index.html`, `api/_defaults.js`, `api/_scenes.js` dosyalarını üretir. |
 
-> **Geliştirici notu:** `content-default.json` veya `tpl/home.html` değiştiğinde `node scripts/build.mjs` çalıştırıp çıkan dosyaları da gönderin. `tpl/home-en.html` bu komutla üretilir; elle düzenlemeyin. Vercel Hobby planında en fazla 12 API fonksiyonu olabilir (şu an 10).
+> **Geliştirici notu:** `content-default.json` veya `tpl/home.html` değiştiğinde `node scripts/build.mjs` çalıştırıp çıkan dosyaları da gönderin. `tpl/home-en.html` bu komutla üretilir; elle düzenlemeyin. Vercel Hobby planında en fazla 12 API fonksiyonu olabilir (şu an 11).
 
 ## Vercel'e kurulum (bir kerelik)
 
@@ -68,7 +69,10 @@ Form doldurulunca bildirim, ajansın kendi kurumsal e-postası (Natro, `mail.kur
 Varsayılan adres `info@desscreative.com.tr`. Farklıysa `SMTP_USER` (gönderen hesap) ve isterseniz `LEAD_EMAIL_TO` (alıcı) ekleyin. E-posta kurulmasa da talepler kaybolmaz; panelde görünür.
 
 ### 6. Ziyaretçi istatistiği
-Proje → **Analytics** sekmesi → **Enable**. Çerez kullanmaz. Hangi sayfaların (hangi işlerin, yazıların) ne kadar görüntülendiğini gösterir. Gönderilen teklif ve WhatsApp tıklaması gibi özel olaylar yalnızca Pro planda görünür.
+1. Proje → **Analytics** → **Enable** (çerez kullanmaz). Sitedeki sayaç kodu hazır.
+2. Panelde **İstatistik** sekmesinde görmek için: vercel.com → **Account Settings → Tokens → Create Token** (kapsam: projenin takımı). Proje → **Environment Variables** → `VERCEL_TOKEN` olarak ekleyin (Sensitive) ve Redeploy edin.
+
+Panelde ziyaretçi, sayfa görüntüleme, teklif talebi ve dönüşüm oranı; günlük grafik, en çok bakılan işler ve yazılar, gelinen siteler (Instagram, Google…), ülkeler ve cihazlar görünür.
 
 ### 7. Alan adı
 **Settings → Domains** kısmından ajansın alan adını ekleyip DNS kayıtlarını Vercel'in gösterdiği şekilde girin.

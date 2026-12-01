@@ -11,9 +11,20 @@
 | `api/upload.js` | Panelden yüklenen görselleri Vercel Blob'a kaydeder. |
 | `api/posts.js` | Blog yazılarını okur ve kaydeder (taslaklar yalnızca panelde görünür). |
 | `api/blog.js` | `/blog` ve `/blog/yazi-adresi` sayfalarını sunucuda üretir (Google ve paylaşım önizlemeleri için). |
-| `api/sitemap.js` | `/sitemap.xml` — Google için site haritası, yayındaki yazılar dahil. |
+| `api/sitemap.js` | `/sitemap.xml` — Google için site haritası (iki dil, işler ve yazılar dahil). |
+| `api/work.js` | `/isler`, `/isler/proje-adresi` ve İngilizceleri `/en/work/...` sayfalarını sunucuda üretir. |
+| `api/leads.js` | Teklif sihirbazından gelen talepleri şifreleyerek kaydeder, e-posta bildirimi gönderir; panelde listeler. |
+| `api/legal.js` | `/kvkk` aydınlatma metni ve `/en/privacy`. |
+| `api/_layout.js` | Sunucu sayfalarının ortak menüsü, alt bilgisi ve stilleri. |
+| `api/_seed-posts.js` | İlk blog yazıları; panelden ilk "Kaydet"te depoya taşınır. |
+| `lib/i18n.js` | İki dil desteği: İngilizce çevirileri Türkçe içeriğin üstüne bindirir, sabit metinler. |
+| `lib/fx.js`, `lib/fx.css` | Akıllı imleç (işlerin üzerinde "İncele", yazılarda "Oku"). |
 | `lib/md.js` | Yazı biçimlendirmesi (hem panel önizlemesi hem blog sayfası kullanır). |
-| `content-default.json` | Varsayılan içerik. Panel ilk açılışta bunu temel alır. |
+| `img/work/` | Sunumdan alınan proje görselleri. Panelden yeni görsel yüklenince yerine onlar kullanılır. |
+| `content-default.json` | Varsayılan içerik (TR + `en` altında İngilizce). Panel ilk açılışta bunu temel alır. |
+| `scripts/build.mjs` | `index.html`, `en/index.html`, `api/_defaults.js`, `api/_scenes.js` dosyalarını üretir. |
+
+> **Geliştirici notu:** `content-default.json` veya `index.html` değiştiğinde `node scripts/build.mjs` çalıştırıp çıkan dosyaları da gönderin. İngilizce ana sayfa (`en/index.html`) bu komutla üretilir; elle düzenlemeyin.
 
 ## Vercel'e kurulum (bir kerelik)
 
@@ -46,24 +57,40 @@ Proje → **Settings → Environment Variables**:
 ### 4. Yeniden yayınlayın
 Ortam değişkenleri yeni yayında devreye girer: **Deployments → son yayın → ⋯ → Redeploy**.
 
-### 5. Alan adı
+### 5. Teklif e-posta bildirimi (Resend)
+1. Vercel'de proje → **Integrations** (veya vercel.com/marketplace/resend) → **Resend** → **Install** → projeyi seçin.
+2. Vercel `RESEND_API_KEY` değişkenini otomatik ekler. Yeniden yayınlayın.
+3. Bildirimler panelde **İletişim ve teklif** sekmesindeki e-posta adresine gider. Başka bir adres isterseniz `LEAD_EMAIL_TO` değişkenini ekleyin (birden fazlaysa virgülle).
+4. Alan adı Resend'de doğrulanana kadar gönderen `onboarding@resend.dev` olur ve Resend yalnızca hesabı açan e-posta adresine gönderim yapar. Alan adını doğruladıktan sonra `LEAD_EMAIL_FROM` = `Dess <teklif@alanadi.com>` ekleyin.
+
+E-posta kurulmasa da talepler kaybolmaz; panelde **Talepler** sekmesinde görünür.
+
+### 6. Ziyaretçi istatistiği
+Proje → **Analytics** sekmesi → **Enable**. Çerez kullanmaz. Hangi sayfaların (hangi işlerin, yazıların) ne kadar görüntülendiğini gösterir. Gönderilen teklif ve WhatsApp tıklaması gibi özel olaylar yalnızca Pro planda görünür.
+
+### 7. Alan adı
 **Settings → Domains** kısmından ajansın alan adını ekleyip DNS kayıtlarını Vercel'in gösterdiği şekilde girin.
 
 ## Panelin kullanımı
 
 `siteadresi.com/admin` → şifre → düzenle → **Kaydet** (veya Ctrl/Cmd + S).
 
-- **İşler:** Ekle, sil, oklarla sırala. Her işe yatay bir panorama görsel yüklenir; sitede üç kareye bölünür. En iyi sonuç için yaklaşık 2400×1000 px (12:5) görsel kullanın. Görseller yüklenmeden önce tarayıcıda otomatik küçültülür.
+- **Dil (TR / EN):** Üst çubuktaki düğmeyle İngilizce metinlere geçilir. İngilizce modda yalnızca çeviri yapılır; boş bırakılan alanlarda İngilizce sitede Türkçe metin görünür.
+- **Talepler:** Sitedeki teklif sihirbazından gelen talepler. Durumu (Yeni, Görüşüldü, Teklif verildi, Anlaşıldı, Olmadı) seçin, telefon/WhatsApp/e-postaya tek tıkla ulaşın, CSV olarak indirin. Talepler şifreli saklanır; `AUTH_SECRET` değiştirilirse eski talepler okunamaz.
+- **İşler:** Ekle, sil, oklarla sırala. "Ana sayfadaki galeride göster" işaretli olanlar kayan galeride çıkar; tüm işlerin kendi sayfası vardır (`/isler/adres`). Her işe yatay bir panorama görsel (üç kareye bölünür, ~2400×1000 px) ve proje sayfası için istediğiniz kadar görsel yüklenir. Brief, Ne yaptık ve Sonuçlar (`rakam | açıklama`) proje sayfasında bölüm olarak görünür.
 - **Blog:** Yeni yazı ekleyin; başlık, adres (otomatik oluşur), tarih, kapak görseli, özet ve yazı. "Yayında" kutusu işaretli değilse yazı taslak olarak kalır ve sitede görünmez. Araç çubuğuyla ara başlık, kalın, link, madde, alıntı ve yazı içi görsel eklenir; sağda canlı önizleme vardır. Yayındaki son 3 yazı ana sayfada "Blogdan" bölümünde de görünür.
 - **Metinler:** Ana başlık, büyük cümle, Hakkında bölümü.
 - **Hizmetler ve süreç:** Hizmet adları, açıklamaları, etiketleri ve çalışma adımları.
-- **İletişim ve teklif:** WhatsApp numarası (boşsa WhatsApp butonu gizlenir), e-posta, Instagram, LinkedIn, adres; teklif sihirbazındaki sektör ve bütçe seçenekleri.
+- **İletişim ve teklif:** WhatsApp numarası (boşsa WhatsApp butonu gizlenir), e-posta (teklif bildirimleri de buraya gider), Instagram, LinkedIn, adres, şirket unvanı (KVKK metninde görünür); teklif sihirbazındaki sektör ve bütçe seçenekleri.
+- **Blog:** Her yazının dili seçilir; Türkçe yazılar `/blog`, İngilizceler `/en/blog` altında yayınlanır.
 - **Müşteriler:** Kayan müşteri şeridi.
 
 Kaydettikten sonra site birkaç saniye içinde güncellenir.
 
 ## Notlar
 - Panel `noindex` olarak işaretlidir; Google'da görünmez.
+- `/kvkk` metni bir taslaktır; yayına almadan önce bir hukukçuya gösterin.
+- Proje sayfalarından ana sayfaya geçişte görsel büyüyerek dönüşür (View Transitions; Chrome, Edge ve Safari 18.2+). Diğer tarayıcılarda normal sayfa geçişi olur.
 - Site yayına girince Google Search Console'a `alanadi.com/sitemap.xml` adresini ekleyin; blog yazıları daha hızlı bulunur.
 - Görsel yükleme sınırı 4 MB'tır (Vercel fonksiyon sınırı nedeniyle); panel görselleri bunun altına otomatik küçültür.
 - Bir kayıt yanlışlıkla bozulursa son 10 sürüm Blob deposunda `content/` klasöründe durur.

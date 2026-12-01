@@ -1,0 +1,9 @@
+/* Akıllı imleç: data-cur="Etiket" olan öğelerin üzerinde büyür ve etiketi gösterir */
+.cur{position:fixed;left:0;top:0;z-index:95;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#FBEB16;pointer-events:none;display:grid;place-items:center;color:#151718;font:700 15px/1.1 Poppins,sans-serif;text-align:center;transition:width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),margin .35s cubic-bezier(.2,.8,.2,1),opacity .2s,scale .15s;opacity:0}
+.cur.on{opacity:1}
+.cur span{opacity:0;transition:opacity .2s;padding:0 10px;white-space:nowrap}
+.cur i{position:absolute;right:20px;top:22px;width:10px;height:10px;border-top:2px solid currentColor;border-right:2px solid currentColor;opacity:0;transition:opacity .2s}
+.cur.big{width:104px;height:104px;margin:-52px 0 0 -52px}
+.cur.big span,.cur.big i{opacity:1}
+.cur.down{scale:.88}
+@media(pointer:coarse),(prefers-reduced-motion:reduce){.cur{display:none}}

@@ -5,12 +5,44 @@
   ],
   "rewrites": [
     {
+      "source": "/isler",
+      "destination": "/api/work"
+    },
+    {
+      "source": "/isler/:slug",
+      "destination": "/api/work?slug=:slug"
+    },
+    {
+      "source": "/en/work",
+      "destination": "/api/work?lang=en"
+    },
+    {
+      "source": "/en/work/:slug",
+      "destination": "/api/work?lang=en&slug=:slug"
+    },
+    {
       "source": "/blog",
       "destination": "/api/blog"
     },
     {
       "source": "/blog/:slug",
       "destination": "/api/blog?slug=:slug"
+    },
+    {
+      "source": "/en/blog",
+      "destination": "/api/blog?lang=en"
+    },
+    {
+      "source": "/en/blog/:slug",
+      "destination": "/api/blog?lang=en&slug=:slug"
+    },
+    {
+      "source": "/kvkk",
+      "destination": "/api/legal"
+    },
+    {
+      "source": "/en/privacy",
+      "destination": "/api/legal?lang=en"
     },
     {
       "source": "/sitemap.xml",
@@ -28,6 +60,15 @@
         {
           "key": "Cache-Control",
           "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
       ]
     }

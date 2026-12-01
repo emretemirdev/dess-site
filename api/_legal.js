@@ -26,7 +26,7 @@ Bu işleme, KVKK m. 5/2-c (bir sözleşmenin kurulmasıyla doğrudan ilgili olma
 
 ## Verileriniz kimlere aktarılıyor?
 
-Web sitemiz ve form verileri, Vercel Inc. (ABD) altyapısında, Avrupa Birliği'nde (Frankfurt) bulunan sunucularda barındırılır. Teklif bildirimleri e-posta ile iletilirken Resend (ABD) hizmetinden yararlanılabilir. Bu nedenle verileriniz yurt dışına aktarılabilir. Bu aktarım, formu gönderirken verdiğiniz açık rızaya (KVKK m. 9) dayanır.
+Web sitemiz ve form verileri, Vercel Inc. (ABD) altyapısında, Avrupa Birliği'nde (Frankfurt) bulunan sunucularda barındırılır. Bu nedenle verileriniz yurt dışına aktarılır. Teklif bildirimleri, ajansımızın kurumsal e-posta hizmeti üzerinden kendi e-posta adresimize iletilir. Bu aktarım, formu gönderirken verdiğiniz açık rızaya (KVKK m. 9) dayanır.
 
 Verileriniz bunun dışında üçüncü kişilerle paylaşılmaz, satılmaz veya pazarlama amacıyla kullanılmaz.
 
@@ -60,7 +60,7 @@ This is based on KVKK Art. 5/2-c (directly related to entering into a contract) 
 
 ## Who we share it with
 
-Our website and form data are hosted on Vercel Inc. (USA) infrastructure, on servers in the European Union (Frankfurt). Quote notifications may be sent by email via Resend (USA). Your data may therefore be transferred abroad. This transfer is based on the explicit consent you give when submitting the form (KVKK Art. 9).
+Our website and form data are hosted on Vercel Inc. (USA) infrastructure, on servers in the European Union (Frankfurt). Your data is therefore transferred abroad. Quote notifications are sent to our own email address through our business email service. This transfer is based on the explicit consent you give when submitting the form (KVKK Art. 9).
 
 We do not otherwise share, sell or use your data for marketing.
 

@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script type="module" src="/lib/md.js"></script>
+<script type="module" src="/lib/video.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#272A2B;--bg2:#1F2223;--card:#2F3334;--ink:#F7F6F1;--mute:#A4A7A7;--y:#FBEB16;--line:#3B3F41;--red:#FF6B5E;--ok:#7BD88F}
 *{box-sizing:border-box;min-width:0}
@@ -110,6 +111,48 @@ body.en .top{box-shadow:inset 0 -3px 0 var(--y)}
 .ldl dt{font-size:12px;color:var(--mute)}.ldl dd{margin:0;font-size:14px}
 .lnote{margin:0 0 14px;padding:12px 14px;background:var(--bg2);border-radius:10px;white-space:pre-wrap;font-size:14px}
 input:disabled{opacity:.5}
+.modal{width:min(980px,94vw);max-height:88vh;border:1px solid var(--line);border-radius:20px;padding:0;background:var(--bg);color:var(--ink)}
+.modal::backdrop{background:rgba(15,16,17,.8);backdrop-filter:blur(4px)}
+.mhead{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 20px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
+.mhead h2{margin:0;font-size:19px}
+.mbody{padding:20px}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.vrow small{color:var(--mute)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.lib .it{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2)}
+.lib .im{aspect-ratio:4/3;background:#33373A center/contain no-repeat;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.lib .meta{padding:8px 10px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:6px;align-items:center}
+.lib button.pick{all:unset;display:block;cursor:pointer}
+.lib button.pick:focus-visible{outline:3px solid var(--y)}
+.badge.warn{background:#5a3a37;color:#ffcdc7}
+.crow{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--bg)}
+.crow .lg{height:52px;border-radius:8px;background:#1b1d1e center/contain no-repeat;display:grid;place-items:center;font-size:11px;color:var(--mute)}
+.crow .lg.mono{filter:brightness(0) invert(.92)}
+.crow input[type=text]{margin:0}
+.crow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.notes{margin:4px 0 12px;display:grid;gap:6px}
+.notes div{background:var(--bg2);border-radius:10px;padding:8px 12px;font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.notes small{color:var(--mute)}
+.notes button{all:unset;cursor:pointer;color:var(--mute);font-size:12px}
+.nrow{display:flex;gap:8px;margin-bottom:12px}.nrow input{flex:1}
+.qr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qr select{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink)}
+.tpl{display:grid;gap:8px;margin-bottom:12px}
+.log{max-height:520px;overflow:auto}
+.log div{display:grid;grid-template-columns:150px 140px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log span{color:var(--mute)}
+.urow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.vidbox{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-bottom:12px}
+.vidbox iframe,.vidbox video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.prog{height:6px;border-radius:6px;background:#3A3E40;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--y);transition:width .2s}
+.me{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+details.more{border:1px solid var(--line);border-radius:18px;background:var(--bg);margin-bottom:18px}
+details.more>summary{cursor:pointer;padding:16px 22px;font-weight:600;list-style:none}
+details.more>summary::after{content:" +";color:var(--mute)}
+details.more[open]>summary::after{content:" −"}
+details.more>.card{border:0;margin:0;padding-top:0}
+@media(max-width:700px){.log div{grid-template-columns:minmax(0,1fr)}.crow{grid-template-columns:70px minmax(0,1fr)}.crow .acts{grid-column:1/-1;justify-content:flex-start}}
+
 
 @media(max-width:900px){
   .wrap{grid-template-columns:minmax(0,1fr)}
@@ -129,7 +172,8 @@ input:disabled{opacity:.5}
   <form id="loginForm">
     <svg class="mark"><use href="#logo"/></svg>
     <h1>Yönetim paneli</h1>
-    <p>Sitedeki işleri, metinleri ve iletişim bilgilerini buradan düzenleyebilirsiniz.</p>
+    <p>Sitedeki işleri, metinleri, talepleri ve blogu buradan yönetebilirsiniz.</p>
+    <label>Kullanıcı adı<input type="text" id="un" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="yonetici"></label>
     <label>Şifre<input type="password" id="pw" autocomplete="current-password" required></label>
     <button class="btn y" type="submit">Giriş yap</button>
     <p id="loginMsg" role="alert" style="color:var(--red)"></p>
@@ -144,24 +188,29 @@ input:disabled{opacity:.5}
     <span class="grow"></span>
     <div class="seg" id="langSw" role="group" aria-label="Düzenlenen dil"><button type="button" data-l="tr" aria-pressed="true">TR</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
     <span class="state" id="state">Kaydedildi</span>
-    <a class="btn sm" href="/" target="_blank" rel="noopener">Siteyi aç</a>
+    <button class="btn sm" id="histBtn" type="button">Geçmiş</button>
+    <button class="btn sm" id="prevBtn" type="button">Önizle</button>
     <button class="btn y" id="save" disabled>Kaydet</button>
-    <button class="btn sm" id="logout">Çıkış</button>
+    <button class="btn sm me" id="meBtn" type="button" aria-haspopup="dialog"><span id="meName">…</span></button>
   </header>
   <div class="wrap">
     <nav class="tabs" role="tablist" aria-label="Bölümler">
       <button role="tab" data-tab="leads" aria-selected="false">Talepler <span class="cnt" id="leadCount" hidden>0</span></button>
       <button role="tab" data-tab="works" aria-selected="true">İşler</button>
       <button role="tab" data-tab="blog" aria-selected="false">Blog</button>
-      <button role="tab" data-tab="texts" aria-selected="false">Metinler</button>
+      <button role="tab" data-tab="texts" aria-selected="false">Metinler ve showreel</button>
       <button role="tab" data-tab="services" aria-selected="false">Hizmetler ve süreç</button>
       <button role="tab" data-tab="contact" aria-selected="false">İletişim ve teklif</button>
       <button role="tab" data-tab="clients" aria-selected="false">Müşteriler</button>
+      <button role="tab" data-tab="seo" aria-selected="false">SEO</button>
+      <button role="tab" data-tab="media" aria-selected="false">Görseller</button>
+      <button role="tab" data-tab="team" aria-selected="false" id="teamTab" hidden>Ekip ve geçmiş</button>
     </nav>
     <section class="panel" id="panel"></section>
   </div>
 </div>
 
+<dialog class="modal" id="modal" aria-labelledby="mTitle"><div class="mhead"><h2 id="mTitle"></h2><button class="btn sm" type="button" id="mClose">Kapat</button></div><div class="mbody" id="mBody"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -169,13 +218,16 @@ input:disabled{opacity:.5}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS={sosyal:'Sosyal medya',produksiyon:'Fotoğraf & video',tasarim:'Grafik tasarım',motion:'3D & motion',reklam:'Reklam'};
-const TOKEN_KEY='dess_admin_token';
-let token=null;try{token=sessionStorage.getItem(TOKEN_KEY)}catch{}
-let S=null,P=[],dirty=false,tab='works',sel=0,selP=0,L='tr',LEADS=null,EMAIL_ON=false;
+const TOKEN_KEY='dess_admin_token',USER_KEY='dess_admin_user';
+let token=null,ME=null;try{token=sessionStorage.getItem(TOKEN_KEY);ME=JSON.parse(sessionStorage.getItem(USER_KEY)||'null')}catch{}
+let S=null,P=[],dirty=false,tab='works',sel=0,selP=0,L='tr',LEADS=null,TEMPLATES=[],EMAIL_ON=false,TODAY='';
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const fmtDT=d=>{try{return new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(d))}catch{return d||''}};
+const fmtD=d=>{try{return new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',year:'numeric'}).format(new Date(d+'T12:00:00'))}catch{return d||''}};
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 
 /* ---------- yardımcılar ---------- */
-function toast(msg,err){const t=$('#toast');t.textContent=msg;t.classList.toggle('err',!!err);t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),err?5000:2400)}
+function toast(msg,err){const t=$('#toast');t.textContent=msg;t.classList.toggle('err',!!err);t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),err?5000:2600)}
 function setDirty(v=true){dirty=v;$('#save').disabled=!v;$('#state').textContent=v?'Kaydedilmemiş değişiklik var':'Kaydedildi';$('#state').classList.toggle('dirty',v)}
 const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const slugify=(t,n=80)=>String(t||'').toLowerCase().replace(/[çğıöşüâî]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i'}[c])).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,n);
@@ -186,6 +238,8 @@ const EN=()=>(S.en=S.en||{});
 const enP=id=>{const e=EN();e.projects=e.projects||{};return e.projects[id]=e.projects[id]||{}};
 const resLines=r=>(r||[]).map(x=>[x.v,x.l].filter(Boolean).join(' | ')).join('\n');
 const parseRes=t=>lines(t).map(l=>{const [v,...rest]=l.split('|');return {v:v.trim(),l:rest.join('|').trim()}}).filter(x=>x.v||x.l);
+const clients=()=>(S.clients=(S.clients||[]).map(x=>typeof x==='string'?{name:x,logo:'',mono:false}:x));
+const isAdmin=()=>ME&&ME.role==='admin';
 
 async function api(path,opts={}){
   const r=await fetch(path,{...opts,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(opts.headers||{})}});
@@ -195,47 +249,100 @@ async function api(path,opts={}){
   return j;
 }
 
+/* ---------- modal ---------- */
+const modal=$('#modal');
+function openModal(title,html){$('#mTitle').textContent=title;$('#mBody').innerHTML=html;modal.showModal()}
+$('#mClose').addEventListener('click',()=>modal.close());
+modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+
 /* ---------- giriş ---------- */
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();$('#loginMsg').textContent='';
-  try{const j=await api('/api/login',{method:'POST',body:JSON.stringify({password:$('#pw').value})});
-    token=j.token;try{sessionStorage.setItem(TOKEN_KEY,token)}catch{};$('#pw').value='';start()}
+  try{const j=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('#un').value,password:$('#pw').value})});
+    token=j.token;ME=j.user;try{sessionStorage.setItem(TOKEN_KEY,token);sessionStorage.setItem(USER_KEY,JSON.stringify(ME))}catch{};$('#pw').value='';start()}
   catch(err){$('#loginMsg').textContent=err.message}
 });
-function logout(expired){token=null;try{sessionStorage.removeItem(TOKEN_KEY)}catch{};$('#app').hidden=true;$('#login').hidden=false;if(expired)$('#loginMsg').textContent='Oturum süresi doldu, tekrar giriş yapın.'}
-$('#logout').addEventListener('click',()=>{if(dirty&&!confirm('Kaydedilmemiş değişiklikler kaybolacak. Çıkılsın mı?'))return;setDirty(false);logout()});
+function logout(expired){token=null;ME=null;try{sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(USER_KEY)}catch{};modal.open&&modal.close();$('#app').hidden=true;$('#login').hidden=false;if(expired)$('#loginMsg').textContent='Oturum süresi doldu, tekrar giriş yapın.'}
 
 async function start(){
   $('#login').hidden=true;$('#app').hidden=false;$('#panel').innerHTML='<p class="lead">Yükleniyor…</p>';
+  $('#meName').textContent=ME?.name||'Hesabım';$('#teamTab').hidden=!isAdmin();
   try{
     const [def,cur,ps]=await Promise.all([fetch('/content-default.json').then(r=>r.json()),api('/api/content?fresh=1'),api('/api/posts?all=1&fresh=1')]);
-    S=merge(def,cur);P=ps.posts||[];setDirty(false);render();loadLeads(true);
+    S=merge(def,cur);P=ps.posts||[];TODAY=ps.today||today();clients();setDirty(false);render();loadLeads(true);
   }catch(err){$('#panel').innerHTML=`<div class="empty">İçerik yüklenemedi: ${esc(err.message)}</div>`}
 }
 
-/* ---------- kaydet ---------- */
+/* ---------- hesabım ---------- */
+$('#meBtn').addEventListener('click',()=>{
+  openModal(ME?.name||'Hesabım',`<p class="lead" style="margin:0 0 18px">${ME?.role==='admin'?'Yönetici':'Editör'} olarak giriş yaptınız.</p>
+    ${ME?.id==='owner'?'<div class="ennote">Ana yönetici şifresi Vercel’deki <b>ADMIN_PASSWORD</b> ortam değişkeninden değiştirilir.</div>':`<div class="card"><h3>Şifremi değiştir</h3>
+      <label>Mevcut şifre<input type="password" id="pwCur" autocomplete="current-password"></label>
+      <label>Yeni şifre (en az 8 karakter)<input type="password" id="pwNew" autocomplete="new-password"></label>
+      <button class="btn y" type="button" id="pwSave">Şifreyi değiştir</button></div>`}
+    <div class="row"><button class="btn danger" type="button" id="doLogout">Çıkış yap</button></div>`);
+});
+$('#mBody').addEventListener('click',async e=>{
+  if(e.target.id==='doLogout'){if(dirty&&!confirm('Kaydedilmemiş değişiklikler kaybolacak. Çıkılsın mı?'))return;setDirty(false);logout()}
+  if(e.target.id==='pwSave'){try{await api('/api/team',{method:'POST',body:JSON.stringify({action:'password',current:$('#pwCur').value,next:$('#pwNew').value})});toast('Şifre değişti. Yeni şifreyle tekrar giriş yapın.');setDirty(false);logout()}catch(err){toast(err.message,true)}}
+});
+
+/* ---------- kaydet, önizle, geçmiş ---------- */
+const cleanPosts=()=>P.map(({_slugAuto,...x})=>x);
 $('#save').addEventListener('click',async()=>{
   const b=$('#save');b.disabled=true;b.textContent='Kaydediliyor…';
-  try{const [,pr]=await Promise.all([api('/api/content',{method:'POST',body:JSON.stringify(S)}),api('/api/posts',{method:'POST',body:JSON.stringify({posts:P})})]);
-    const auto=P.map(x=>x._slugAuto);P=pr.posts.map((x,i)=>({...x,_slugAuto:auto[i]}));if(tab==='blog')renderBlog();setDirty(false);toast('Kaydedildi. Site birkaç saniye içinde güncellenir.')}
+  try{const [,pr]=await Promise.all([api('/api/content',{method:'POST',body:JSON.stringify(S)}),api('/api/posts',{method:'POST',body:JSON.stringify({posts:cleanPosts()})})]);
+    const auto=P.map(x=>x._slugAuto);P=pr.posts.map((x,i)=>({...x,_slugAuto:auto[i]}));if(tab==='blog')renderBlog();setDirty(false);toast('Kaydedildi. Site en geç bir dakika içinde güncellenir.')}
   catch(err){toast('Kaydedilemedi: '+err.message,true);setDirty(true)}
   finally{b.textContent='Kaydet'}
 });
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();if(dirty)$('#save').click()}});
 
+$('#prevBtn').addEventListener('click',async()=>{
+  const w=window.open('about:blank','_blank');
+  try{
+    const [c]=await Promise.all([api('/api/content?draft=1',{method:'POST',body:JSON.stringify(S)}),api('/api/posts?draft=1',{method:'POST',body:JSON.stringify({posts:cleanPosts()})})]);
+    const en=L==='en';let path=en?'/en':'/';
+    if(tab==='works'&&S.projects[sel])path=(en?'/en/work/':'/isler/')+S.projects[sel].id;
+    if(tab==='blog'&&P[selP]?.slug)path=(P[selP].lang==='en'?'/en/blog/':'/blog/')+P[selP].slug;
+    const url=`${path}?preview=${encodeURIComponent(c.preview)}`;
+    if(w)w.location=url;else location.href=url;
+  }catch(err){w&&w.close();toast('Önizleme açılamadı: '+err.message,true)}
+});
+
+$('#histBtn').addEventListener('click',async()=>{
+  openModal('Kayıt geçmişi','<p class="lead">Yükleniyor…</p>');
+  try{const [c,p]=await Promise.all([api('/api/content?versions=1'),api('/api/posts?versions=1')]);
+    const pv=p.versions||[];
+    $('#mBody').innerHTML=`<p class="lead" style="margin:0 0 14px">Son 20 kayıt. Bir sürümü açtığınızda panelde görünür; siteye dönmesi için <b>Kaydet</b>'e basmanız gerekir.</p>
+      ${(c.versions||[]).map((v,i)=>{const near=pv.find(x=>Math.abs(new Date(x.at)-new Date(v.at))<120000);
+        return `<div class="vrow"><div><b>${esc(fmtDT(v.at))}</b>${i===0?' <span class="badge on">Şu an yayında</span>':''}<br><small>${esc(v.by||'')}</small></div>
+        ${i===0?'':`<button class="btn sm" type="button" data-ver="${esc(v.id)}" data-pver="${esc(near?.id||'')}">Bu sürümü aç</button>`}</div>`}).join('')||'<div class="empty">Henüz kayıt yok.</div>'}`;
+  }catch(err){$('#mBody').innerHTML=`<div class="empty">${esc(err.message)}</div>`}
+});
+$('#mBody').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-ver]');if(!b)return;
+  if(dirty&&!confirm('Kaydedilmemiş değişiklikleriniz bu sürümle değişecek. Devam edilsin mi?'))return;
+  try{const [def,c]=await Promise.all([fetch('/content-default.json').then(r=>r.json()),api('/api/content?version='+encodeURIComponent(b.dataset.ver))]);
+    S=merge(def,c);clients();
+    if(b.dataset.pver){const p=await api('/api/posts?version='+encodeURIComponent(b.dataset.pver));if(Array.isArray(p.posts))P=p.posts}
+    modal.close();setDirty(true);render();toast('Eski sürüm panele yüklendi. Beğendiyseniz Kaydet’e basın; vazgeçerseniz sayfayı yenileyin.');
+  }catch(err){toast('Sürüm açılamadı: '+err.message,true)}
+});
+
 /* ---------- sekmeler ve dil ---------- */
 $('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));render()});
 $('#langSw').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;L=b.dataset.l;$$('#langSw button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.body.classList.toggle('en',L==='en');render()});
-const enNote=()=>L==='en'?`<div class="ennote"><b>İngilizce düzenleniyor.</b> Boş bıraktığınız alanlarda sitenin İngilizce sürümünde Türkçe metin görünür. Ekleme, silme ve sıralama Türkçe modda yapılır.</div>`:'';
+const enNote=()=>L==='en'?`<div class="ennote"><b>İngilizce düzenleniyor.</b> Boş bıraktığınız alanlarda sitenin İngilizce sürümünde Türkçe metin görünür. Ekleme, silme, sıralama ve görseller Türkçe modda yapılır.</div>`:'';
 
-/* genel bağlama: data-k="hero.title" alanlar, data-lines="clients" satır listeleri; İngilizce modda S.en'e yazar */
+/* genel bağlama: data-k="hero.title" alanlar, data-lines="sectors" satır listeleri; İngilizce modda S.en'e yazar */
 $('#panel').addEventListener('input',e=>{
   const el=e.target;const root=L==='en'&&!el.dataset.shared?EN():S;
   if(el.dataset.k){setPath(root,el.dataset.k,el.value);setDirty()}
   if(el.dataset.lines){setPath(root,el.dataset.lines,lines(el.value));setDirty()}
   if(el.dataset.stat){const [i,f]=el.dataset.stat.split(':');const arr=L==='en'?(EN().stats=EN().stats||[]):(S.stats=S.stats||[]);arr[+i]=arr[+i]||{};arr[+i][f]=el.value;setDirty()}
-  if(el.dataset.p){const p=S.projects[sel];const f=el.dataset.p;const t=L==='en'&&!['name','year','id'].includes(f)?enP(p.id):p;
+  if(el.dataset.p){const p=S.projects[sel];const f=el.dataset.p;const t=L==='en'&&!['name','year','id','video','seoImage'].includes(f)?enP(p.id):p;
     if(f==='done')t.done=lines(el.value);else if(f==='results')t.results=parseRes(el.value);
     else if(f==='id'){const nid=slugify(el.value,60);if(nid&&nid!==p.id&&!S.projects.some(x=>x.id===nid)){const e2=EN().projects;if(e2&&e2[p.id]){e2[nid]=e2[p.id];delete e2[p.id]}p.id=nid;p._idAuto=false}$('#pidv').textContent=p.id}
     else t[f]=el.value;
@@ -246,27 +353,54 @@ $('#panel').addEventListener('input',e=>{
   if(el.id==='pfeat'){S.projects[sel].featured=el.checked;const it=$(`.pitem[data-i="${sel}"] .badge`);if(it){it.textContent=el.checked?'Galeride':'Sayfada';it.classList.toggle('on',el.checked)}setDirty()}
   if(el.dataset.s){const [i,f]=el.dataset.s.split(':');const arr=L==='en'?(EN().services=EN().services||[]):S.services;arr[+i]=arr[+i]||{};arr[+i][f]=f==='tags'?el.value.split(',').map(t=>t.trim()).filter(Boolean):el.value;setDirty()}
   if(el.dataset.st){const [i,f]=el.dataset.st.split(':');const arr=L==='en'?(EN().steps=EN().steps||[]):S.steps;arr[+i]=arr[+i]||{};arr[+i][f]=el.value;setDirty()}
+  if(el.dataset.cl){const [i,f]=el.dataset.cl.split(':');const c=clients()[+i];c[f]=f==='mono'?el.checked:el.value;if(f==='mono'){const lg=$(`.crow[data-ci="${i}"] .lg`);lg&&lg.classList.toggle('mono',el.checked)}setDirty()}
 });
-const val=k=>L==='en'?(getPath(EN(),k)??''):getPath(S,k);
+const val=k=>L==='en'?(getPath(EN(),k)??''):(getPath(S,k)??'');
 const ph=k=>L==='en'?` placeholder="${esc(getPath(S,k)||'')}"`:'';
-const field=(label,k,type='text',hint='',shared=false)=>{const v=shared?getPath(S,k):val(k),p=shared?'':ph(k);
-  return `<label>${label}${type==='area'?`<textarea data-k="${k}"${shared?' data-shared="1"':''}${p}>${esc(v)}</textarea>`:`<input type="${type}" data-k="${k}"${shared?' data-shared="1"':''} value="${esc(v)}"${p}>`}</label>${hint?`<p class="hint">${hint}</p>`:''}`};
+const field=(label,k,type='text',hint='',shared=false,extra='')=>{const v=shared?(getPath(S,k)??''):val(k),p=shared?'':ph(k);
+  return `<label>${label}${type==='area'?`<textarea data-k="${k}"${shared?' data-shared="1"':''}${p}${extra}>${esc(v)}</textarea>`:`<input type="${type}" data-k="${k}"${shared?' data-shared="1"':''} value="${esc(v)}"${p}${extra}>`}</label>${hint?`<p class="hint">${hint}</p>`:''}`};
 const lineField=(label,k,hint='')=>{const v=L==='en'?(getPath(EN(),k)||[]):(getPath(S,k)||[]);
   return `<label>${label}<textarea data-lines="${k}" rows="6"${L==='en'?` placeholder="${esc((getPath(S,k)||[]).join('\n'))}"`:''}>${esc(v.join('\n'))}</textarea></label>${hint?`<p class="hint">${hint}</p>`:''}`};
+const counter=(n)=>` maxlength="${n}"`;
+
+/* görsel seçici: yükle ya da kütüphaneden seç; data-img-target ile hangi alana yazılacağı belirtilir */
+const imgPicker=(target,cur,{label='Görsel yükle',hint='',png=false,max=2400}={})=>`<div class="row"><label class="btn" style="margin:0">${label}<input type="file" data-up="${target}" data-png="${png?1:''}" data-max="${max}" accept="image/jpeg,image/png,image/webp" hidden></label>
+  <button class="btn" type="button" data-lib="${target}">Kütüphaneden seç</button>${cur?`<button class="btn" type="button" data-clear="${target}">Kaldır</button>`:''}<span class="state" data-st="${target}"></span></div>${hint?`<p class="hint" style="margin:10px 0 0">${hint}</p>`:''}`;
+function setTarget(target,url){
+  const [kind,a,b]=target.split(':');
+  if(kind==='pimg')S.projects[sel].img=url;
+  if(kind==='pgal'){const p=S.projects[sel];(p.gallery=p.gallery||[]).push(url)}
+  if(kind==='pseo')S.projects[sel].seoImage=url;
+  if(kind==='bcover')P[selP].cover=url;
+  if(kind==='seo'){setPath(S,`seo.${a}.image`,url)}
+  if(kind==='logo')clients()[+a].logo=url;
+  if(kind==='reelposter'){S.showreel=S.showreel||{};S.showreel.poster=url}
+  setDirty();render();
+}
+function clearTarget(target){const [kind,a]=target.split(':');
+  if(kind==='pimg')S.projects[sel].img='';if(kind==='pseo')S.projects[sel].seoImage='';if(kind==='bcover')P[selP].cover='';
+  if(kind==='seo')setPath(S,`seo.${a}.image`,'');if(kind==='logo')clients()[+a].logo='';
+  setDirty();render()}
 
 function render(){
   const Pn=$('#panel');
   if(tab==='leads')return renderLeads();
   if(tab==='works')return renderWorks();
   if(tab==='blog')return renderBlog();
+  if(tab==='media')return renderMedia();
+  if(tab==='team')return renderTeam();
+  if(tab==='clients')return renderClients();
+  if(tab==='seo')return renderSeo();
   if(tab==='texts'){const st=S.stats||[],est=(S.en&&S.en.stats)||[];
-    Pn.innerHTML=`<h2>Metinler</h2><p class="lead">Ana sayfadaki başlık ve paragraflar.</p>${enNote()}
+    Pn.innerHTML=`<h2>Metinler ve showreel</h2><p class="lead">Ana sayfadaki başlık, paragraflar ve showreel videosu.</p>${enNote()}
     <div class="card"><h3>Giriş ekranı</h3>${field('Büyük başlık','hero.title')}${field('Alt metin','hero.subtitle','area')}</div>
+    ${L==='tr'?showreelCard():''}
     <div class="card"><h3>Büyük cümle (kaydırdıkça beyazlaşan)</h3>${field('Cümle','manifesto.text','area')}${field('Altındaki küçük metin','manifesto.small','area')}</div>
     <div class="card"><h3>Hakkında</h3>${field('Giriş cümlesi (büyük)','about.lede','area')}<div class="grid2"><div>${field('1. paragraf','about.p1','area')}</div><div>${field('2. paragraf','about.p2','area')}</div></div>${field('Kapanış cümlesi','about.close','area')}${field('Kapanışta sarı yapılacak kısım','about.highlight','text','Kapanış cümlesinin içinden birebir aynı yazılmalı.')}</div>
     <div class="card"><h3>Rakamlar</h3><p class="hint" style="margin:-6px 0 14px">Hakkında bölümünde büyük sarı rakamlar olarak görünür. Boş bırakılan satır gösterilmez.</p>
       ${[0,1,2].map(i=>`<div class="grid2"><div><label>Rakam<input type="text" ${L==='en'?'disabled':''} data-stat="${i}:v" value="${esc(st[i]?.v||'')}"></label></div><div><label>Açıklama<input type="text" data-stat="${i}:l" value="${esc(L==='en'?(est[i]?.l||''):(st[i]?.l||''))}"${L==='en'?` placeholder="${esc(st[i]?.l||'')}"`:''}></label></div></div>`).join('')}</div>
-    <div class="card"><h3>Hizmetler girişi</h3>${field('Hizmetler başlığının yanındaki metin','servicesLead','area')}</div>`;}
+    <div class="card"><h3>Hizmetler girişi</h3>${field('Hizmetler başlığının yanındaki metin','servicesLead','area')}</div>`;
+    previewVideo();}
   if(tab==='services')renderServices();
   if(tab==='contact')Pn.innerHTML=`<h2>İletişim ve teklif</h2><p class="lead">İletişim bölümü ve teklif sihirbazı ayarları.</p>${enNote()}
     ${L==='tr'?`<div class="card"><h3>İletişim bilgileri</h3><div class="grid2">
@@ -276,8 +410,33 @@ function render(){
       <div>${field('LinkedIn adresi','contact.linkedin','url','https:// ile başlamalı.')}</div></div>
       ${field('Adres','contact.address','area')}${field('Şirket unvanı','contact.company','text','KVKK aydınlatma metninde veri sorumlusu olarak görünür. Ticaret sicilindeki tam unvanı yazın.')}</div>`:''}
     <div class="card"><h3>Teklif sihirbazı seçenekleri</h3><div class="grid2"><div>${lineField('Sektörler','sectors','Her satıra bir seçenek.')}</div><div>${lineField('Aylık bütçe aralıkları','budgets','Her satıra bir seçenek.')}</div></div></div>`;
-  if(tab==='clients')Pn.innerHTML=`<h2>Müşteriler</h2><p class="lead">Ana sayfada kayan müşteri şeridi. İki dilde de aynıdır.</p>
-    <div class="card"><label>Müşteri adları<textarea data-lines="clients" data-shared="1" rows="12">${esc((S.clients||[]).join('\n'))}</textarea></label><p class="hint">Her satıra bir müşteri. Sıralama sitedeki sırayla aynıdır.</p></div>`;
+}
+
+/* ---------- showreel ve video ---------- */
+const V=u=>window.DessVideo?window.DessVideo.videoHtml(u,{title:'Önizleme'}):'';
+function showreelCard(){const u=S.showreel?.url||'';
+  return `<div class="card"><h3>Showreel</h3>
+    <div class="vidbox" id="reelPrev"${u?'':' hidden'}></div>
+    ${field('Video bağlantısı','showreel.url','url','YouTube veya Vimeo bağlantısı yapıştırın ya da aşağıdan video dosyası yükleyin. Doluysa ana sayfada "Showreel’i izle" düğmesi çıkar.',true)}
+    ${videoUploader('reel')}</div>`}
+const videoUploader=(target)=>`<div class="row"><label class="btn" style="margin:0">Video dosyası yükle<input type="file" data-vup="${target}" accept="video/mp4,video/webm,video/quicktime" hidden></label><span class="state" data-vst="${target}"></span></div>
+  <div class="prog" data-vprog="${target}" hidden><i></i></div><p class="hint" style="margin:10px 0 0">MP4 önerilir, en fazla 300 MB. Uzun videolar için YouTube/Vimeo bağlantısı daha az depolama ve trafik kullanır.</p>`;
+function previewVideo(){const box=$('#reelPrev');if(box){const u=S.showreel?.url||'';box.hidden=!V(u);box.innerHTML=V(u)}
+  const pv=$('#pvidPrev');if(pv){const u=S.projects[sel]?.video||'';pv.hidden=!V(u);pv.innerHTML=V(u)}}
+$('#panel').addEventListener('change',e=>{if(e.target.dataset.k==='showreel.url'||e.target.dataset.p==='video')previewVideo()});
+let blobClient=null;
+async function uploadVideo(file,target){
+  const st=$(`[data-vst="${target}"]`),pr=$(`[data-vprog="${target}"]`);
+  try{
+    if(file.size>300*1024*1024)throw new Error('Dosya 300 MB sınırını aşıyor.');
+    st.textContent='Hazırlanıyor…';pr.hidden=false;
+    blobClient=blobClient||await import('https://esm.sh/@vercel/blob@2.9.0/client');
+    const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const r=await blobClient.upload(`uploads/${target==='reel'?'showreel':slugify(S.projects[sel]?.name||'video',40)}.${ext}`,file,{access:'public',handleUploadUrl:'/api/media?client=1',headers:{authorization:'Bearer '+token},multipart:file.size>50*1024*1024,
+      onUploadProgress:p=>{pr.firstChild.style.width=p.percentage+'%';st.textContent=`Yükleniyor… %${Math.round(p.percentage)}`}});
+    if(target==='reel'){S.showreel=S.showreel||{};S.showreel.url=r.url}else S.projects[sel].video=r.url;
+    setDirty();render();toast('Video yüklendi. Yayınlamak için Kaydet’e basın.');
+  }catch(err){st.textContent='';pr.hidden=true;toast('Video yüklenemedi: '+err.message,true)}
 }
 
 /* ---------- işler ---------- */
@@ -289,20 +448,27 @@ function renderWorks(){
     <div><div class="plist">${ps.map((p,i)=>`<div class="pitem" role="button" tabindex="0" data-i="${i}" aria-current="${i===sel}">
         <span class="th" ${thumbOf(p)?`style="background-image:url('${esc(thumbOf(p))}')"`:''}>${thumbOf(p)?'':'görsel yok'}</span>
         <span><b>${esc(p.name||'İsimsiz iş')}</b><small><span class="badge ${p.featured!==false?'on':''}">${p.featured!==false?'Galeride':'Sayfada'}</span> ${esc(p.sector||'')}</small></span>
-        <span class="mv"><button type="button" data-up="${i}" aria-label="Yukarı taşı" ${i===0||L==='en'?'disabled':''}>▲</button><button type="button" data-down="${i}" aria-label="Aşağı taşı" ${i===ps.length-1||L==='en'?'disabled':''}>▼</button></span>
+        <span class="mv"><button type="button" data-mup="${i}" aria-label="Yukarı taşı" ${i===0||L==='en'?'disabled':''}>▲</button><button type="button" data-mdown="${i}" aria-label="Aşağı taşı" ${i===ps.length-1||L==='en'?'disabled':''}>▼</button></span>
       </div>`).join('')}</div>
       ${L==='tr'?'<div class="row" style="margin-top:12px"><button class="btn" type="button" id="addP">+ Yeni iş ekle</button></div>':''}
     </div>
     <div>${ps.length?editor(ps[sel]):'<div class="empty">Henüz iş yok. "Yeni iş ekle" ile başlayın.</div>'}</div>
   </div>`;
+  previewVideo();
 }
 function editor(p){
   const E=L==='en'?((S.en&&S.en.projects&&S.en.projects[p.id])||{}):p;
   const ta=(f,label,rows,hint='')=>`<label>${label}<textarea data-p="${f}" rows="${rows}"${L==='en'?` placeholder="${esc(f==='done'?(p.done||[]).join('\n'):f==='results'?resLines(p.results):p[f]||'')}"`:''}>${esc(f==='done'?(E.done||[]).join('\n'):f==='results'?resLines(E.results):E[f]||'')}</textarea></label>${hint?`<p class="hint">${hint}</p>`:''}`;
+  const inp=(f,label,hint='',max=0)=>`<label>${label}<input type="text" data-p="${f}" value="${esc(E[f]||'')}"${L==='en'?` placeholder="${esc(p[f]||'')}"`:''}${max?counter(max):''}></label>${hint?`<p class="hint">${hint}</p>`:''}`;
+  const seoCard=`<details class="more"><summary>Google ve paylaşım (SEO)</summary><div class="card">
+    ${inp('seoTitle','Google başlığı','Boşsa iş adı kullanılır. 60 karakter civarı idealdir.',120)}
+    ${ta('seoDesc','Google açıklaması',2,'Boşsa kısa özet kullanılır. 150-160 karakter idealdir.')}
+    ${L==='tr'?`<label>Paylaşım görseli</label><div class="cover" ${p.seoImage?`style="background-image:url('${esc(p.seoImage)}')"`:''}>${p.seoImage?'':'Boşsa galeri görseli kullanılır'}</div>${imgPicker('pseo',p.seoImage,{hint:'WhatsApp, LinkedIn ve sosyal medyada link paylaşıldığında görünür. 1200×630 px idealdir.',max:1600})}`:''}
+  </div></details>`;
   if(L==='en')return `<div class="card"><h3>${esc(p.name)} <span class="badge">EN</span></h3>
-    <label>Sector<input type="text" data-p="sector" value="${esc(E.sector||'')}" placeholder="${esc(p.sector||'')}"></label>
+    ${inp('sector','Sector')}
     ${ta('text','Short summary',3)}${ta('challenge','Brief',3)}${ta('approach','What we did',7)}${ta('done','Services (one per line)',4)}${ta('results','Results (value | label, one per line)',3)}
-    <div class="row"><a class="btn" href="/en/work/${esc(p.id)}" target="_blank" rel="noopener">İngilizce sayfayı gör</a></div></div>`;
+    <div class="row"><a class="btn" href="/en/work/${esc(p.id)}" target="_blank" rel="noopener">İngilizce sayfayı gör</a></div></div>${seoCard}`;
   return `<div class="card">
     <div class="grid2"><div><label>İş / marka adı<input type="text" data-p="name" value="${esc(p.name)}"></label></div>
       <div><label>Sektör<input type="text" data-p="sector" value="${esc(p.sector)}"></label></div>
@@ -320,26 +486,33 @@ function editor(p){
   </div>
   <div class="card"><h3>Galeri görseli (üçlü panorama)</h3>
     <div class="pano">${[1,2,3].map(()=>`<div ${p.img?`style="background-image:url('${esc(p.img)}')"`:''}>${p.img?'':'Görsel yok'}</div>`).join('')}</div>
-    <p class="hint" style="margin:0 0 14px">Ana sayfada ve proje sayfasının başında üç kareye bölünerek gösterilir. Yatay, yaklaşık 2400×1000 px (12:5) bir görsel kullanın; Instagram'daki 3'lü panorama idealdir.</p>
-    <div class="row"><label class="btn" style="margin:0">Görsel yükle<input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden></label>
-      ${p.img?'<button class="btn" type="button" id="rmImg">Görseli kaldır</button>':''}<span class="state" id="upState"></span></div>
+    ${imgPicker('pimg',p.img,{hint:'Ana sayfada ve proje sayfasının başında üç kareye bölünerek gösterilir. Yatay, yaklaşık 2400×1000 px (12:5) bir görsel kullanın.'})}
   </div>
   <div class="card"><h3>Proje sayfası görselleri</h3>
     <div class="gthumbs">${(p.gallery||[]).map((g,i)=>`<div class="gt" style="background-image:url('${esc(g)}')"><span class="gtb"><button type="button" data-gl="${i}" aria-label="Sola taşı" ${i===0?'disabled':''}>◀</button><button type="button" data-gr="${i}" aria-label="Sağa taşı" ${i===(p.gallery.length-1)?'disabled':''}>▶</button><button type="button" data-gx="${i}" aria-label="Görseli kaldır">✕</button></span></div>`).join('')||'<p class="hint" style="margin:0">Henüz görsel yok.</p>'}</div>
-    <div class="row" style="margin-top:12px"><label class="btn" style="margin:0">Görsel ekle<input type="file" id="gfile" accept="image/jpeg,image/png,image/webp" multiple hidden></label><span class="state" id="upState2"></span></div>
-    <p class="hint" style="margin:12px 0 0">Proje sayfasında alt alta büyük görseller olarak gösterilir. Birden fazla görseli aynı anda seçebilirsiniz.</p>
+    <div class="row" style="margin-top:12px"><label class="btn" style="margin:0">Görsel ekle<input type="file" data-up="pgal" data-max="2000" accept="image/jpeg,image/png,image/webp" multiple hidden></label><button class="btn" type="button" data-lib="pgal">Kütüphaneden seç</button><span class="state" data-st="pgal"></span></div>
+    <p class="hint" style="margin:12px 0 0">Proje sayfasında büyük görseller olarak gösterilir. Birden fazla görseli aynı anda seçebilirsiniz.</p>
   </div>
+  <div class="card"><h3>Proje videosu</h3>
+    <div class="vidbox" id="pvidPrev" hidden></div>
+    <label>Video bağlantısı<input type="url" data-p="video" value="${esc(p.video||'')}" placeholder="YouTube, Vimeo ya da yüklenen video"></label>
+    ${videoUploader('pvideo')}
+  </div>
+  ${seoCard}
   <div class="row"><a class="btn" href="/isler/${esc(p.id)}" target="_blank" rel="noopener">Sayfayı gör</a><button class="btn danger" type="button" id="delP">Bu işi sil</button></div>`;
 }
+
+/* ---------- ortak tıklama ---------- */
 $('#panel').addEventListener('click',e=>{
+  const lib=e.target.closest('[data-lib]');if(lib){openLibrary(lib.dataset.lib);return}
+  const clr=e.target.closest('[data-clear]');if(clr){clearTarget(clr.dataset.clear);return}
   if(tab==='works'){
-    const up=e.target.closest('[data-up]'),down=e.target.closest('[data-down]');
-    if(up||down){e.stopPropagation();const i=+(up||down).dataset[up?'up':'down'],j=up?i-1:i+1;const a=S.projects;[a[i],a[j]]=[a[j],a[i]];sel=j;setDirty();renderWorks();return}
+    const up=e.target.closest('[data-mup]'),down=e.target.closest('[data-mdown]');
+    if(up||down){e.stopPropagation();const i=+(up||down).dataset[up?'mup':'mdown'],j=up?i-1:i+1;const a=S.projects;[a[i],a[j]]=[a[j],a[i]];sel=j;setDirty();renderWorks();return}
     const it=e.target.closest('.pitem');if(it){sel=+it.dataset.i;renderWorks();return}
     if(e.target.id==='addP'){let id='yeni-is',n=2;while(S.projects.some(x=>x.id===id))id='yeni-is-'+n++;
-      S.projects.push({id,name:'Yeni iş',sector:'',cats:[],featured:true,year:'',img:'',text:'',challenge:'',approach:'',done:[],results:[],gallery:[],_idAuto:true});sel=S.projects.length-1;setDirty();renderWorks();$('[data-p="name"]').select();return}
-    if(e.target.id==='delP'){const p=S.projects[sel];if(confirm(`"${p.name}" silinsin mi? Kaydet'e basana kadar geri alınabilir (sayfayı yenileyin).`)){S.projects.splice(sel,1);sel=Math.max(0,sel-1);setDirty();renderWorks()}return}
-    if(e.target.id==='rmImg'){S.projects[sel].img='';setDirty();renderWorks();return}
+      S.projects.push({id,name:'Yeni iş',sector:'',cats:[],featured:true,year:'',img:'',text:'',challenge:'',approach:'',done:[],results:[],gallery:[],video:'',_idAuto:true});sel=S.projects.length-1;setDirty();renderWorks();$('[data-p="name"]').select();return}
+    if(e.target.id==='delP'){const p=S.projects[sel];if(confirm(`"${p.name}" silinsin mi? Kaydet'e basana kadar geri alınabilir (sayfayı yenileyin). Kaydettikten sonra da Geçmiş'ten geri getirebilirsiniz.`)){S.projects.splice(sel,1);sel=Math.max(0,sel-1);setDirty();renderWorks()}return}
     const g=e.target.closest('[data-gl],[data-gr],[data-gx]');
     if(g){const p=S.projects[sel],a=p.gallery;
       if(g.dataset.gx!=null)a.splice(+g.dataset.gx,1);
@@ -352,34 +525,110 @@ $('#panel').addEventListener('click',e=>{
     if(e.target.dataset.delSt){S.steps.splice(+e.target.dataset.delSt,1);if(S.en?.steps)S.en.steps.splice(+e.target.dataset.delSt,1);setDirty();renderServices()}
     if(e.target.id==='addSt'){S.steps.push({title:'Yeni adım',text:''});setDirty();renderServices()}
   }
+  if(tab==='clients'){
+    const c=clients();const b=e.target.closest('[data-cup],[data-cdown],[data-cdel]');
+    if(b){const i=+(b.dataset.cup??b.dataset.cdown??b.dataset.cdel);
+      if(b.dataset.cdel!=null){if(!confirm(`"${c[i].name||'Bu müşteri'}" listeden çıkarılsın mı?`))return;c.splice(i,1)}
+      else{const j=b.dataset.cup!=null?i-1:i+1;[c[i],c[j]]=[c[j],c[i]]}
+      setDirty();renderClients();return}
+    if(e.target.id==='addC'){c.push({name:'',logo:'',mono:false});setDirty();renderClients();$$('.crow input[type=text]').at(-1)?.focus();return}
+  }
 });
 $('#panel').addEventListener('keydown',e=>{const it=tab==='works'&&e.target.closest('.pitem');if(it&&(e.key==='Enter'||e.key===' ')&&e.target===it){e.preventDefault();sel=+it.dataset.i;renderWorks()}});
 
-/* görsel yükleme: tarayıcıda küçült, sonra gönder */
-async function uploadImage(f,name,max=2400){
+/* görsel yükleme: tarayıcıda küçült, sonra gönder. Logolar PNG olarak (saydamlık korunur). */
+async function uploadImage(f,name,max=2400,png=false){
   const bmp=await createImageBitmap(f);
   const k=Math.min(1,max/bmp.width,max/bmp.height);
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  let q=.86,data=c.toDataURL('image/jpeg',q);
-  while(data.length>3.8e6&&q>.5){q-=.08;data=c.toDataURL('image/jpeg',q)}
-  return (await api('/api/upload',{method:'POST',body:JSON.stringify({data,name})})).url;
+  let data;
+  if(png)data=c.toDataURL('image/png');
+  else{let q=.86;data=c.toDataURL('image/jpeg',q);while(data.length>3.8e6&&q>.5){q-=.08;data=c.toDataURL('image/jpeg',q)}}
+  return (await api('/api/media',{method:'POST',body:JSON.stringify({data,name})})).url;
 }
 $('#panel').addEventListener('change',async e=>{
-  const files=[...(e.target.files||[])];if(!files.length)return;
-  const st=$(e.target.id==='gfile'?'#upState2':'#upState')||{};
+  const el=e.target;
+  if(el.dataset.vup&&el.files?.[0]){await uploadVideo(el.files[0],el.dataset.vup);el.value='';return}
+  if(el.id==='bimg'&&el.files?.[0]){const st=$('#upStateB');try{st.textContent='Yükleniyor…';const p=P[selP];const url=await uploadImage(el.files[0],p.title||'gorsel',1800);const ta=$('#bbody');
+      insertAt(ta,`\n\n![](${url})\n\n`);p.body=ta.value;setDirty();updPrev();st.textContent='';toast('Görsel yazıya eklendi. Altına açıklama yazmak için köşeli parantezin içini doldurun.')}catch(err){st.textContent='';toast('Görsel yüklenemedi: '+err.message,true)}el.value='';return}
+  if(!el.dataset.up)return;
+  const files=[...(el.files||[])];if(!files.length)return;
+  const target=el.dataset.up,st=$(`[data-st="${target}"]`)||{};
+  const name=target.startsWith('logo')?(clients()[+target.split(':')[1]]?.name||'logo'):target==='bcover'?(P[selP]?.title||'kapak'):(S.projects[sel]?.name||'gorsel');
   try{
-    st.textContent='Yükleniyor…';
-    if(e.target.id==='file'){const p=S.projects[sel];p.img=await uploadImage(files[0],p.name);setDirty();renderWorks();toast('Görsel yüklendi. Yayınlamak için Kaydet\'e basın.')}
-    if(e.target.id==='gfile'){const p=S.projects[sel];p.gallery=p.gallery||[];
-      for(const [i,f] of files.entries()){st.textContent=`Yükleniyor… (${i+1}/${files.length})`;p.gallery.push(await uploadImage(f,p.name,2000))}
-      setDirty();renderWorks();toast(`${files.length} görsel eklendi. Yayınlamak için Kaydet'e basın.`)}
-    if(e.target.id==='bfile'){const p=P[selP];p.cover=await uploadImage(files[0],p.title||'kapak',2000);setDirty();renderBlog();toast('Kapak yüklendi.')}
-    if(e.target.id==='bimg'){const p=P[selP];const url=await uploadImage(files[0],p.title||'gorsel',1800);const ta=$('#bbody');
-      insertAt(ta,`\n\n![](${url})\n\n`);p.body=ta.value;setDirty();updPrev();st.textContent='';toast('Görsel yazıya eklendi. Altına açıklama yazmak için köşeli parantezin içini doldurun.')}
+    for(const [i,f] of files.entries()){st.textContent=files.length>1?`Yükleniyor… (${i+1}/${files.length})`:'Yükleniyor…';
+      const url=await uploadImage(f,name,+el.dataset.max||2400,!!el.dataset.png);
+      const [kind,a]=target.split(':');
+      if(kind==='pgal'){const p=S.projects[sel];(p.gallery=p.gallery||[]).push(url)}else setTargetQuiet(target,url)}
+    setDirty();render();toast('Yüklendi. Yayınlamak için Kaydet’e basın.');
   }catch(err){st.textContent='';toast('Görsel yüklenemedi: '+err.message,true)}
-  e.target.value='';
+  el.value='';
 });
+function setTargetQuiet(target,url){const [kind,a]=target.split(':');
+  if(kind==='pimg')S.projects[sel].img=url;if(kind==='pseo')S.projects[sel].seoImage=url;if(kind==='bcover')P[selP].cover=url;
+  if(kind==='seo')setPath(S,`seo.${a}.image`,url);if(kind==='logo')clients()[+a].logo=url;}
+
+/* ---------- müşteriler ---------- */
+function renderClients(){
+  const c=clients();
+  $('#panel').innerHTML=`<h2>Müşteriler</h2><p class="lead">Ana sayfada kayan müşteri şeridi. Logo yüklenen müşteride logo, yüklenmeyende isim görünür. İki dilde de aynıdır.</p>
+    <div class="ennote">En iyi sonuç için <b>saydam arka planlı PNG</b> logo yükleyin. Renkli logolar koyu zeminde karışık durursa "Beyaz göster"i açın; logo tek renk beyaz görünür.</div>
+    ${c.map((x,i)=>`<div class="crow" data-ci="${i}">
+      <div class="lg${x.mono?' mono':''}" ${x.logo?`style="background-image:url('${esc(x.logo)}')"`:''}>${x.logo?'':'logo yok'}</div>
+      <div><input type="text" data-cl="${i}:name" data-shared="1" value="${esc(x.name)}" placeholder="Müşteri adı" aria-label="Müşteri adı">
+        <label class="switch" style="margin-top:8px"><input type="checkbox" data-cl="${i}:mono" ${x.mono?'checked':''}>Beyaz göster</label></div>
+      <div class="acts"><label class="btn sm" style="margin:0">Logo<input type="file" data-up="logo:${i}" data-png="1" data-max="600" accept="image/png,image/webp,image/jpeg" hidden></label>
+        <button class="btn sm" type="button" data-lib="logo:${i}">Kütüphane</button>${x.logo?`<button class="btn sm" type="button" data-clear="logo:${i}">Logoyu kaldır</button>`:''}
+        <span class="mv" style="flex-direction:row"><button type="button" data-cup="${i}" aria-label="Yukarı" ${i===0?'disabled':''}>▲</button><button type="button" data-cdown="${i}" aria-label="Aşağı" ${i===c.length-1?'disabled':''}>▼</button></span>
+        <button class="btn sm danger" type="button" data-cdel="${i}">Sil</button><span class="state" data-st="logo:${i}"></span></div></div>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="btn" type="button" id="addC">+ Müşteri ekle</button></div>`;
+}
+
+/* ---------- SEO ---------- */
+function renderSeo(){
+  const blk=(k,title,hint)=>`<div class="card"><h3>${title}</h3><p class="hint" style="margin:-6px 0 14px">${hint}</p>
+    ${field('Google başlığı',`seo.${k}.title`,'text','60 karakter civarı idealdir. Boşsa varsayılan başlık kullanılır.',false,counter(120))}
+    ${field('Google açıklaması',`seo.${k}.desc`,'area','150-160 karakter idealdir.',false,counter(300))}
+    ${L==='tr'?`<label>Paylaşım görseli</label><div class="cover" ${S.seo?.[k]?.image?`style="background-image:url('${esc(S.seo[k].image)}')"`:''}>${S.seo?.[k]?.image?'':'Boşsa varsayılan görsel kullanılır'}</div>${imgPicker('seo:'+k,S.seo?.[k]?.image,{hint:'Link WhatsApp, LinkedIn veya sosyal medyada paylaşıldığında görünür. 1200×630 px idealdir.',max:1600})}`:''}</div>`;
+  $('#panel').innerHTML=`<h2>SEO</h2><p class="lead">Google sonuçlarında ve link paylaşımlarında görünen başlık, açıklama ve görsel. Her proje ve blog yazısının kendi SEO alanları da kendi düzenleme ekranında.</p>${enNote()}
+    ${blk('home','Ana sayfa','siteadresi.com')}${blk('work','Tüm işler sayfası','siteadresi.com/isler')}${blk('blog','Blog sayfası','siteadresi.com/blog')}
+    <div class="card"><h3>Google'a bildirme</h3><p class="hint" style="margin:0">Site haritası: <b>${esc(location.origin)}/sitemap.xml</b>. Google Search Console'a bu adresi bir kez eklemek yeterli; yeni işler ve yazılar kendiliğinden haritaya girer.</p></div>`;
+}
+
+/* ---------- görsel kütüphanesi ---------- */
+let MEDIA=null;
+async function loadMedia(){MEDIA=(await api('/api/media')).files||[];return MEDIA}
+const isVid=u=>/\.(mp4|webm|mov)(\?|$)/i.test(u);
+async function renderMedia(filter=$('#mfilter')?.value||'all'){
+  $('#panel').innerHTML='<h2>Görseller</h2><p class="lead">Yükleniyor…</p>';
+  try{await loadMedia()}catch(err){$('#panel').innerHTML=`<h2>Görseller</h2><div class="empty">${esc(err.message)}</div>`;return}
+  const list=MEDIA.filter(f=>filter==='all'||(filter==='unused'?!f.used:f.used));
+  const total=MEDIA.reduce((a,f)=>a+f.size,0),unused=MEDIA.filter(f=>!f.used);
+  $('#panel').innerHTML=`<h2>Görseller</h2><p class="lead">Panelden yüklenen tüm görsel ve videolar. Toplam ${MEDIA.length} dosya, ${kb(total)}.</p>
+    <div class="row" style="margin-bottom:16px"><select id="mfilter" class="btn sm" style="padding:0 12px"><option value="all">Hepsi</option><option value="unused"${filter==='unused'?' selected':''}>Kullanılmayanlar (${unused.length})</option><option value="used"${filter==='used'?' selected':''}>Sitede kullanılanlar</option></select>
+      ${unused.length?`<button class="btn sm danger" type="button" id="mclean">Kullanılmayanların hepsini sil (${kb(unused.reduce((a,f)=>a+f.size,0))})</button>`:''}</div>
+    <div class="lib">${list.map(f=>`<div class="it"><a href="${esc(f.url)}" target="_blank" rel="noopener"><div class="im" ${isVid(f.url)?'':`style="background-image:url('${esc(f.url)}')"`}>${isVid(f.url)?'Video':''}</div></a>
+      <div class="meta"><span>${kb(f.size)} · ${f.used?'<span class="badge on">Kullanılıyor</span>':'<span class="badge">Kullanılmıyor</span>'}</span>
+      <button class="btn sm danger" type="button" data-mdel="${esc(f.url)}" data-used="${f.used?1:''}" aria-label="Sil">Sil</button></div></div>`).join('')||'<div class="empty">Dosya yok.</div>'}</div>
+    <p class="hint" style="margin-top:16px">"Kullanılıyor" bilgisi kaydedilmiş içeriğe göre hesaplanır. Sitenin ilk kurulumda gelen görselleri (sunumdan alınanlar) burada görünmez.</p>`;
+}
+$('#panel').addEventListener('change',e=>{if(e.target.id==='mfilter')renderMedia(e.target.value)});
+$('#panel').addEventListener('click',async e=>{
+  if(tab!=='media')return;
+  const d=e.target.closest('[data-mdel]');
+  if(d){const used=!!d.dataset.used;if(!confirm(used?'Bu dosya sitede kullanılıyor! Silerseniz ilgili yerde görünmez olur. Yine de silinsin mi?':'Bu dosya kalıcı olarak silinsin mi?'))return;
+    try{await api('/api/media',{method:'DELETE',body:JSON.stringify({url:d.dataset.mdel,force:used})});toast('Silindi.');renderMedia()}catch(err){toast(err.message,true)}}
+  if(e.target.id==='mclean'){const un=MEDIA.filter(f=>!f.used);if(!confirm(`${un.length} kullanılmayan dosya kalıcı olarak silinsin mi?`))return;
+    let n=0;for(const f of un){try{await api('/api/media',{method:'DELETE',body:JSON.stringify({url:f.url})});n++}catch{}}toast(`${n} dosya silindi.`);renderMedia()}
+});
+async function openLibrary(target){
+  openModal('Kütüphaneden seç','<p class="lead">Yükleniyor…</p>');
+  try{await loadMedia()}catch(err){$('#mBody').innerHTML=`<div class="empty">${esc(err.message)}</div>`;return}
+  const imgs=MEDIA.filter(f=>!isVid(f.url));
+  $('#mBody').innerHTML=imgs.length?`<div class="lib">${imgs.map(f=>`<div class="it"><button class="pick" type="button" data-pick="${esc(f.url)}" data-target="${esc(target)}"><div class="im" style="background-image:url('${esc(f.url)}')"></div></button><div class="meta"><span>${kb(f.size)}</span>${f.used?'<span class="badge on">Kullanılıyor</span>':''}</div></div>`).join('')}</div>`:'<div class="empty">Henüz yüklenmiş görsel yok.</div>';
+}
+$('#mBody').addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(!p)return;modal.close();setTarget(p.dataset.target,p.dataset.pick);toast('Görsel seçildi. Yayınlamak için Kaydet’e basın.')});
 
 /* ---------- blog ---------- */
 const MD=t=>(window.DessMD?window.DessMD.md(t):'<p>'+esc(t)+'</p>');
@@ -388,30 +637,30 @@ function insertAt(ta,text){const a=ta.selectionStart,b=ta.selectionEnd;ta.setRan
 function wrapSel(ta,pre,post,ph){const a=ta.selectionStart,b=ta.selectionEnd,sel=ta.value.slice(a,b)||ph;ta.setRangeText(pre+sel+post,a,b,'select');ta.setSelectionRange(a+pre.length,a+pre.length+sel.length);ta.focus()}
 function linePrefix(ta,pre){const a=ta.selectionStart;const ls=ta.value.lastIndexOf('\n',a-1)+1;ta.setRangeText(pre,ls,ls,'end');ta.focus()}
 const postUrl=p=>(p.lang==='en'?'/en/blog/':'/blog/')+p.slug;
+const pstate=p=>p.status!=='published'?['Taslak','']:String(p.date)>TODAY?['Zamanlandı','warn']:['Yayında','on'];
 function renderBlog(){
   selP=Math.min(selP,Math.max(0,P.length-1));
   const order=P.map((p,i)=>[p,i]).sort((x,y)=>String(y[0].date).localeCompare(String(x[0].date)));
   const p=P[selP];
+  const sch=p&&p.status==='published'&&String(p.date)>TODAY;
   $('#panel').innerHTML=`<h2>Blog</h2><p class="lead">Türkçe yazılar <b>/blog</b>, İngilizce yazılar <b>/en/blog</b> adresinde yayınlanır. Taslaklar sitede görünmez.</p>
   <div class="pgrid">
     <div><div class="row" style="margin-bottom:12px"><button class="btn y" type="button" id="addB">+ Yeni yazı</button></div>
-      <div class="plist">${order.map(([x,i])=>`<div class="pitem" role="button" tabindex="0" data-bi="${i}" aria-current="${i===selP}" style="grid-template-columns:64px minmax(0,1fr)">
+      <div class="plist">${order.map(([x,i])=>{const [t,c]=pstate(x);return `<div class="pitem" role="button" tabindex="0" data-bi="${i}" aria-current="${i===selP}" style="grid-template-columns:64px minmax(0,1fr)">
         <span class="th" ${x.cover?`style="background-image:url('${esc(x.cover)}')"`:''}>${x.cover?'':'kapak yok'}</span>
-        <span><b>${esc(x.title||'Başlıksız yazı')}</b><small>${esc(x.date||'')} <span class="badge ${x.status==='published'?'on':''}">${x.status==='published'?'Yayında':'Taslak'}</span> <span class="badge">${x.lang==='en'?'EN':'TR'}</span></small></span></div>`).join('')}</div>
+        <span><b>${esc(x.title||'Başlıksız yazı')}</b><small>${esc(x.date||'')} <span class="badge ${c}">${t}</span> <span class="badge">${x.lang==='en'?'EN':'TR'}</span></small></span></div>`}).join('')}</div>
       ${P.length?'':'<div class="empty" style="margin-top:8px">Henüz yazı yok.</div>'}
     </div>
     <div>${p?`<div class="card">
       <label>Başlık<input type="text" data-b="title" value="${esc(p.title)}"></label>
       <div class="grid2"><div><label>Adres<input type="text" data-b="slug" value="${esc(p.slug)}"></label><p class="hint">siteadresi.com${p.lang==='en'?'/en':''}/blog/<b id="slugv">${esc(p.slug)}</b></p></div>
-        <div><label>Tarih<input type="text" data-b="date" value="${esc(p.date)}" placeholder="YYYY-AA-GG"></label><p class="hint">Örn. ${today()}</p></div></div>
+        <div><label>Yayın tarihi<input type="date" data-b="date" value="${esc(p.date)}"></label><p class="hint">${sch?`<b style="color:var(--y)">Zamanlandı:</b> ${esc(fmtD(p.date))} günü kendiliğinden yayına girer.`:'İleri bir tarih seçerseniz yazı o gün kendiliğinden yayına girer.'}</p></div></div>
       <div class="row" style="gap:22px"><label class="switch"><input type="checkbox" id="bpub" ${p.status==='published'?'checked':''}>Yayında (kapalıysa taslak olarak kalır)</label>
         <label class="switch">Dil <select data-b="lang"><option value="tr"${p.lang!=='en'?' selected':''}>Türkçe</option><option value="en"${p.lang==='en'?' selected':''}>English</option></select></label></div>
     </div>
     <div class="card"><h3>Kapak görseli</h3>
       <div class="cover" ${p.cover?`style="background-image:url('${esc(p.cover)}')"`:''}>${p.cover?'':'Kapak yok'}</div>
-      <div class="row"><label class="btn" style="margin:0">Kapak yükle<input type="file" id="bfile" accept="image/jpeg,image/png,image/webp" hidden></label>
-      ${p.cover?'<button class="btn" type="button" id="rmCover">Kapağı kaldır</button>':''}<span class="state" id="upState"></span></div>
-      <p class="hint" style="margin:12px 0 0">Yatay görsel kullanın (yaklaşık 2000×1000 px). Link WhatsApp'ta veya sosyal medyada paylaşıldığında da bu görsel çıkar.</p>
+      ${imgPicker('bcover',p.cover,{label:'Kapak yükle',max:2000,hint:'Yatay görsel kullanın (yaklaşık 2000×1000 px). Link paylaşıldığında da bu görsel çıkar.'})}
     </div>
     <div class="card"><label>Özet<textarea data-b="excerpt" rows="3">${esc(p.excerpt)}</textarea></label><p class="hint">Blog listesinde ve Google sonuçlarında görünür. 1-2 cümle yeterli.</p></div>
     <div class="card"><h3>Yazı</h3>
@@ -420,12 +669,16 @@ function renderBlog(){
         <button type="button" data-md="b"><b>Kalın</b></button><button type="button" data-md="i"><i>İtalik</i></button>
         <button type="button" data-md="link">Link</button><button type="button" data-md="ul">Madde</button>
         <button type="button" data-md="quote">Alıntı</button><button type="button" data-md="img">Görsel ekle</button>
-        <input type="file" id="bimg" accept="image/jpeg,image/png,image/webp" hidden>
+        <input type="file" id="bimg" accept="image/jpeg,image/png,image/webp" hidden><span class="state" id="upStateB"></span>
       </div>
       <div class="edgrid"><textarea id="bbody" data-b="body" aria-label="Yazı içeriği">${esc(p.body)}</textarea><div class="prev" id="bprev" aria-label="Önizleme"></div></div>
       <p class="hint" style="margin:10px 0 0">Paragraflar arasında boş satır bırakın. Sağ tarafta yazının sitede nasıl görüneceğini görürsünüz.</p>
     </div>
-    <div class="row">${p.status==='published'&&p.slug?`<a class="btn" href="${esc(postUrl(p))}" target="_blank" rel="noopener">Sitede gör</a>`:''}<button class="btn danger" type="button" id="delB">Bu yazıyı sil</button></div>`
+    <details class="more"><summary>Google ve paylaşım (SEO)</summary><div class="card">
+      <label>Google başlığı<input type="text" data-b="seoTitle" value="${esc(p.seoTitle||'')}" placeholder="${esc(p.title||'')}" maxlength="120"></label><p class="hint">Boşsa yazı başlığı kullanılır.</p>
+      <label>Google açıklaması<textarea data-b="seoDesc" rows="2" maxlength="300" placeholder="${esc(p.excerpt||'')}">${esc(p.seoDesc||'')}</textarea></label><p class="hint">Boşsa özet kullanılır.</p>
+    </div></details>
+    <div class="row">${p.status==='published'&&p.slug&&!sch?`<a class="btn" href="${esc(postUrl(p))}" target="_blank" rel="noopener">Sitede gör</a>`:''}<button class="btn danger" type="button" id="delB">Bu yazıyı sil</button></div>`
     :'<div class="empty">Yeni bir yazı ekleyerek başlayın.</div>'}</div>
   </div>`;
   updPrev();
@@ -436,16 +689,15 @@ $('#panel').addEventListener('input',e=>{
     if(k==='slug'){p._slugAuto=false;p.slug=slugify(el.value);$('#slugv').textContent=p.slug}
     if(k==='title'){if(p._slugAuto){p.slug=slugify(el.value);const si=$('[data-b="slug"]');si.value=p.slug;$('#slugv').textContent=p.slug}
       const it=$(`.pitem[data-bi="${selP}"] b`);if(it)it.textContent=el.value||'Başlıksız yazı'}
-    if(k==='lang'){renderBlog()}
-    if(k==='body')updPrev();setDirty()}
-  if(el.id==='bpub'){p.status=el.checked?'published':'draft';const bd=$(`.pitem[data-bi="${selP}"] .badge`);if(bd){bd.textContent=el.checked?'Yayında':'Taslak';bd.classList.toggle('on',el.checked)}setDirty()}
+    if(k==='body')updPrev();setDirty();
+    if(k==='lang'||k==='date')renderBlog()}
+  if(el.id==='bpub'){p.status=el.checked?'published':'draft';setDirty();renderBlog()}
 });
 $('#panel').addEventListener('click',e=>{
   if(tab!=='blog')return;
   const it=e.target.closest('[data-bi]');if(it){selP=+it.dataset.bi;renderBlog();return}
   if(e.target.id==='addB'){P.unshift({id:'y'+Date.now().toString(36),slug:'yeni-yazi',title:'',date:today(),status:'draft',lang:'tr',cover:'',excerpt:'',body:'',_slugAuto:true});selP=0;setDirty();renderBlog();$('[data-b="title"]').focus();return}
   if(e.target.id==='delB'){if(confirm(`"${P[selP].title||'Başlıksız yazı'}" silinsin mi?`)){P.splice(selP,1);selP=0;setDirty();renderBlog()}return}
-  if(e.target.id==='rmCover'){P[selP].cover='';setDirty();renderBlog();return}
   const b=e.target.closest('[data-md]');if(!b)return;
   const ta=$('#bbody'),k=b.dataset.md;
   if(k==='h2')linePrefix(ta,'## ');if(k==='h3')linePrefix(ta,'### ');if(k==='ul')linePrefix(ta,'- ');if(k==='quote')linePrefix(ta,'> ');
@@ -478,48 +730,114 @@ function renderServices(){
 
 /* ---------- talepler ---------- */
 const ST={new:'Yeni',contacted:'Görüşüldü',offered:'Teklif verildi',won:'Anlaşıldı',lost:'Olmadı'};
-function badgeLeads(){const n=(LEADS||[]).filter(x=>x.status==='new').length;const b=$('#leadCount');b.textContent=n;b.hidden=!n}
+function badgeLeads(){const n=(LEADS||[]).filter(x=>x.status==='new'&&!x.error).length;const b=$('#leadCount');b.textContent=n;b.hidden=!n}
 async function loadLeads(silent){
-  try{const j=await api('/api/leads');LEADS=j.leads||[];EMAIL_ON=!!j.email;badgeLeads();if(tab==='leads')renderLeads()}
+  try{const j=await api('/api/leads');LEADS=j.leads||[];TEMPLATES=j.templates||[];EMAIL_ON=!!j.email;badgeLeads();if(tab==='leads')renderLeads()}
   catch(err){if(!silent)toast('Talepler yüklenemedi: '+err.message,true)}
 }
-const fmtD=d=>{try{return new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(d))}catch{return d||''}};
-const contactLinks=c=>{const v=String(c||'');if(/@/.test(v))return `<a href="mailto:${esc(v)}">${esc(v)}</a>`;
-  let d=v.replace(/\D/g,'');if(d.startsWith('0'))d='9'+d;else if(d.length===10)d='90'+d;
+const phoneOf=c=>{let d=String(c||'').replace(/\D/g,'');if(d.startsWith('0'))d='9'+d;else if(d.length===10)d='90'+d;return d};
+const contactLinks=c=>{const v=String(c||'');if(/@/.test(v))return `<a href="mailto:${esc(v)}">${esc(v)}</a>`;const d=phoneOf(v);
   return `<a href="tel:+${d}">${esc(v)}</a> · <a href="https://wa.me/${d}" target="_blank" rel="noopener">WhatsApp</a>`};
+const fill=(t,l)=>String(t||'').replace(/\{ad\}/g,(l.name||'').split(' ')[0]).replace(/\{marka\}/g,l.brand||'markanız').replace(/\{isim\}/g,l.name||'');
 function renderLeads(){
   const Pn=$('#panel');
   if(!LEADS){Pn.innerHTML='<h2>Talepler</h2><p class="lead">Yükleniyor…</p>';loadLeads();return}
-  Pn.innerHTML=`<h2>Talepler</h2><p class="lead">Sitedeki teklif sihirbazından gelen talepler. Durum değişiklikleri hemen kaydedilir.</p>
+  Pn.innerHTML=`<h2>Talepler</h2><p class="lead">Sitedeki teklif sihirbazından gelen talepler. Durum, not ve şablon değişiklikleri hemen kaydedilir.</p>
     ${EMAIL_ON?'':'<div class="ennote"><b>E-posta bildirimi kapalı.</b> Yeni talepler burada görünür ama e-posta gitmez. Açmak için Vercel\'de projeye Resend entegrasyonunu ekleyin (README\'de adımlar var).</div>'}
     <div class="row" style="margin-bottom:16px"><button class="btn sm" type="button" id="lRefresh">Yenile</button>${LEADS.length?'<button class="btn sm" type="button" id="lCsv">Excel için indir (CSV)</button>':''}</div>
-    ${LEADS.length?LEADS.map(l=>l.error?`<div class="card lead-card"><p class="hint" style="margin:0">${esc(l.error)}</p><div class="row" style="margin-top:10px"><button class="btn sm danger" type="button" data-ldel="${esc(l.id)}">Sil</button></div></div>`:`<div class="card lead-card ${l.status==='new'?'is-new':''}">
-      <div class="lhead"><div><b>${esc(l.name)}</b>${l.brand?` <span class="mute">· ${esc(l.brand)}</span>`:''}<div class="mute small">${esc(fmtD(l.at))} · ${l.lang==='en'?'İngilizce site':'Türkçe site'}</div></div>
-        <select data-lst="${esc(l.id)}" aria-label="Durum">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${l.status===k?' selected':''}>${v}</option>`).join('')}</select></div>
+    <details class="more"><summary>Hazır yanıt şablonları (${TEMPLATES.length})</summary><div class="card">
+      <p class="hint" style="margin:0 0 14px"><b>{ad}</b> kişinin adıyla, <b>{marka}</b> markasıyla değiştirilir. Taleplerdeki "Hazır yanıt" ile WhatsApp'ta ya da e-postada açılır.</p>
+      ${TEMPLATES.map((t,i)=>`<div class="tpl"><div class="urow"><input type="text" data-tn="${i}" value="${esc(t.name)}" aria-label="Şablon adı"><button class="btn sm danger" type="button" data-tdel="${i}">Sil</button></div><textarea data-tt="${i}" rows="3" aria-label="Şablon metni">${esc(t.text)}</textarea></div>`).join('')}
+      <div class="row"><button class="btn sm" type="button" id="tAdd">+ Şablon ekle</button><button class="btn sm y" type="button" id="tSave">Şablonları kaydet</button></div></div></details>
+    ${LEADS.length?LEADS.map((l,li)=>l.error?`<div class="card lead-card"><p class="hint" style="margin:0">${esc(l.error)}</p><div class="row" style="margin-top:10px"><button class="btn sm danger" type="button" data-ldel="${li}">Sil</button></div></div>`:`<div class="card lead-card ${l.status==='new'?'is-new':''}">
+      <div class="lhead"><div><b>${esc(l.name)}</b>${l.brand?` <span class="mute">· ${esc(l.brand)}</span>`:''}<div class="mute small">${esc(fmtDT(l.at))} · ${l.lang==='en'?'İngilizce site':'Türkçe site'}</div></div>
+        <select data-lst="${li}" aria-label="Durum">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${l.status===k?' selected':''}>${v}</option>`).join('')}</select></div>
       <p class="lcontact">${contactLinks(l.contact)}</p>
       <dl class="ldl">${(l.answers||[]).map(a=>`<div><dt>${esc(a.q)}</dt><dd>${esc((a.a||[]).join(', ')||'-')}</dd></div>`).join('')}</dl>
       ${l.note?`<p class="lnote">${esc(l.note)}</p>`:''}
-      <div class="row"><button class="btn sm danger" type="button" data-ldel="${esc(l.id)}">Sil</button></div></div>`).join('')
+      <div class="notes">${(l.notes||[]).map((n,ni)=>`<div><span>${esc(n.text)}<br><small>${esc(n.by)} · ${esc(fmtDT(n.at))}</small></span><button type="button" data-ndel="${li}:${ni}" aria-label="Notu sil">Sil</button></div>`).join('')}</div>
+      <div class="nrow"><input type="text" data-nin="${li}" placeholder="İç not ekleyin (müşteri görmez)… Örn. Perşembe aranacak" maxlength="1000"><button class="btn sm" type="button" data-nadd="${li}">Not ekle</button></div>
+      <div class="qr">${TEMPLATES.length?`<select data-tsel="${li}" aria-label="Hazır yanıt">${TEMPLATES.map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('')}</select>
+        ${/@/.test(l.contact)?`<button class="btn sm" type="button" data-qmail="${li}">E-postada aç</button>`:`<button class="btn sm" type="button" data-qwa="${li}">WhatsApp'ta aç</button>`}<button class="btn sm" type="button" data-qcopy="${li}">Kopyala</button>`:''}
+        <span class="grow" style="flex:1"></span><button class="btn sm danger" type="button" data-ldel="${li}">Talebi sil</button></div></div>`).join('')
     :'<div class="empty">Henüz talep yok. Sitedeki teklif sihirbazı doldurulduğunda burada görünür.</div>'}`;
 }
 $('#panel').addEventListener('change',async e=>{
   const s=e.target.closest('[data-lst]');if(!s)return;
-  const l=LEADS.find(x=>x.id===s.dataset.lst);const prev=l.status;l.status=s.value;badgeLeads();
-  try{await api('/api/leads',{method:'PATCH',body:JSON.stringify({id:l.id,status:l.status})});toast('Durum güncellendi.');renderLeads()}
+  const l=LEADS[+s.dataset.lst];const prev=l.status;l.status=s.value;badgeLeads();
+  try{await api('/api/leads',{method:'PATCH',body:JSON.stringify({id:l.id,status:l.status,name:l.name})});toast('Durum güncellendi.');renderLeads()}
   catch(err){l.status=prev;s.value=prev;badgeLeads();toast('Kaydedilemedi: '+err.message,true)}
 });
+$('#panel').addEventListener('input',e=>{
+  if(tab!=='leads')return;const el=e.target;
+  if(el.dataset.tn!=null)TEMPLATES[+el.dataset.tn].name=el.value;
+  if(el.dataset.tt!=null)TEMPLATES[+el.dataset.tt].text=el.value;
+});
+$('#panel').addEventListener('keydown',e=>{if(e.target.dataset.nin!=null&&e.key==='Enter'){e.preventDefault();$(`[data-nadd="${e.target.dataset.nin}"]`).click()}});
 $('#panel').addEventListener('click',async e=>{
-  if(tab!=='leads')return;
-  if(e.target.id==='lRefresh'){LEADS=null;renderLeads();return}
-  if(e.target.id==='lCsv'){
+  if(tab!=='leads')return;const el=e.target;
+  if(el.id==='lRefresh'){LEADS=null;renderLeads();return}
+  if(el.id==='tAdd'){TEMPLATES.push({id:'t'+Date.now().toString(36),name:'Yeni şablon',text:'Merhaba {ad}, '});renderLeads();$('details.more').open=true;return}
+  if(el.dataset.tdel!=null){TEMPLATES.splice(+el.dataset.tdel,1);renderLeads();$('details.more').open=true;return}
+  if(el.id==='tSave'){try{const j=await api('/api/leads',{method:'PUT',body:JSON.stringify({templates:TEMPLATES})});TEMPLATES=j.templates;toast('Şablonlar kaydedildi.');renderLeads()}catch(err){toast(err.message,true)}return}
+  if(el.id==='lCsv'){
     const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const keys=[...new Set(LEADS.flatMap(l=>(l.answers||[]).map(a=>a.q)))];
-    const rows=[['Tarih','Ad','Marka','İletişim','Durum',...keys,'Not'].map(q).join(';'),...LEADS.filter(l=>!l.error).map(l=>[l.at,l.name,l.brand,l.contact,ST[l.status],...keys.map(k=>((l.answers||[]).find(a=>a.q===k)?.a||[]).join(', ')),l.note].map(q).join(';'))];
+    const rows=[['Tarih','Ad','Marka','İletişim','Durum',...keys,'Mesaj','İç notlar'].map(q).join(';'),...LEADS.filter(l=>!l.error).map(l=>[l.at,l.name,l.brand,l.contact,ST[l.status],...keys.map(k=>((l.answers||[]).find(a=>a.q===k)?.a||[]).join(', ')),l.note,(l.notes||[]).map(n=>n.text).join(' / ')].map(q).join(';'))];
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv'}));a.download=`dess-talepler-${today()}.csv`;a.click();return}
-  const d=e.target.closest('[data-ldel]');if(!d)return;
+  if(el.dataset.nadd!=null){const l=LEADS[+el.dataset.nadd],inp=$(`[data-nin="${el.dataset.nadd}"]`);const text=inp.value.trim();if(!text)return;
+    try{const j=await api('/api/leads',{method:'PATCH',body:JSON.stringify({id:l.id,note:text,name:l.name})});l.notes=j.notes;renderLeads();toast('Not eklendi.')}catch(err){toast(err.message,true)}return}
+  if(el.dataset.ndel){const [li,ni]=el.dataset.ndel.split(':').map(Number);const l=LEADS[li];if(!confirm('Not silinsin mi?'))return;
+    try{const j=await api('/api/leads',{method:'PATCH',body:JSON.stringify({id:l.id,delNote:ni})});l.notes=j.notes;renderLeads()}catch(err){toast(err.message,true)}return}
+  const q=el.dataset.qwa??el.dataset.qmail??el.dataset.qcopy;
+  if(q!=null){const l=LEADS[+q];const t=TEMPLATES[+$(`[data-tsel="${q}"]`).value];const msg=fill(t.text,l);
+    if(el.dataset.qwa!=null)window.open(`https://wa.me/${phoneOf(l.contact)}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
+    else if(el.dataset.qmail!=null)location.href=`mailto:${encodeURIComponent(l.contact)}?subject=${encodeURIComponent('Dess Creative · '+(l.brand||l.name))}&body=${encodeURIComponent(msg)}`;
+    else{try{await navigator.clipboard.writeText(msg);toast('Mesaj kopyalandı.')}catch{toast('Kopyalanamadı.',true)}}
+    if(l.status==='new'){l.status='contacted';badgeLeads();api('/api/leads',{method:'PATCH',body:JSON.stringify({id:l.id,status:'contacted',name:l.name})}).then(()=>renderLeads()).catch(()=>{})}
+    return}
+  const d=el.closest('[data-ldel]');if(!d)return;const l=LEADS[+d.dataset.ldel];
   if(!confirm('Bu talep kalıcı olarak silinsin mi? Bu işlem geri alınamaz.'))return;
-  try{await api('/api/leads',{method:'DELETE',body:JSON.stringify({id:d.dataset.ldel})});LEADS=LEADS.filter(x=>x.id!==d.dataset.ldel);badgeLeads();renderLeads();toast('Talep silindi.')}
+  try{await api('/api/leads',{method:'DELETE',body:JSON.stringify({id:l.id,name:l.name})});LEADS.splice(+d.dataset.ldel,1);badgeLeads();renderLeads();toast('Talep silindi.')}
   catch(err){toast('Silinemedi: '+err.message,true)}
 });
+
+/* ---------- ekip ---------- */
+let TEAM=null;
+const ROLE={admin:'Yönetici',editor:'Editör'};
+async function renderTeam(){
+  const Pn=$('#panel');Pn.innerHTML='<h2>Ekip ve geçmiş</h2><p class="lead">Yükleniyor…</p>';
+  try{TEAM=await api('/api/team')}catch(err){Pn.innerHTML=`<h2>Ekip ve geçmiş</h2><div class="empty">${esc(err.message)}</div>`;return}
+  Pn.innerHTML=`<h2>Ekip ve geçmiş</h2><p class="lead">Her çalışana ayrı kullanıcı verin. Biri ayrılınca yalnızca onun erişimini kapatırsınız; açık oturumu da hemen kapanır.</p>
+    <div class="card"><h3>Kullanıcılar</h3>
+      <div class="vrow"><div><b>Yönetici</b> <span class="badge on">Yönetici</span><br><small>Kullanıcı adı: yonetici · Şifre Vercel'deki ADMIN_PASSWORD</small></div></div>
+      ${TEAM.users.map(u=>`<div class="vrow"><div><b>${esc(u.name)}</b> <span class="badge ${u.role==='admin'?'on':''}">${ROLE[u.role]}</span>${u.active?'':' <span class="badge warn">Kapalı</span>'}<br>
+        <small>Kullanıcı adı: ${esc(u.username)} · ${u.lastLogin?'Son giriş '+esc(fmtDT(u.lastLogin)):'Henüz giriş yapmadı'}</small></div>
+        <div class="row"><select data-urole="${esc(u.id)}" class="btn sm" style="padding:0 10px"><option value="editor"${u.role==='editor'?' selected':''}>Editör</option><option value="admin"${u.role==='admin'?' selected':''}>Yönetici</option></select>
+        <button class="btn sm" type="button" data-upw="${esc(u.id)}">Şifre sıfırla</button>
+        <button class="btn sm" type="button" data-uact="${esc(u.id)}" data-on="${u.active?'':'1'}">${u.active?'Erişimi kapat':'Erişimi aç'}</button>
+        <button class="btn sm danger" type="button" data-udel="${esc(u.id)}">Sil</button></div></div>`).join('')}
+    </div>
+    <div class="card"><h3>Yeni kullanıcı</h3><div class="grid2">
+      <div><label>Ad soyad<input type="text" id="nuName" autocomplete="off"></label></div>
+      <div><label>Kullanıcı adı<input type="text" id="nuUser" autocomplete="off" autocapitalize="none" placeholder="ornek: ayse"></label></div>
+      <div><label>Geçici şifre (en az 8 karakter)<input type="text" id="nuPw" autocomplete="off"></label><p class="hint">Kişiye iletin; ilk girişten sonra "Hesabım"dan değiştirebilir.</p></div>
+      <div><label>Rol<select id="nuRole" class="btn" style="padding:0 12px"><option value="editor">Editör (içerik, blog, talepler, görseller)</option><option value="admin">Yönetici (ekip yönetimi dahil)</option></select></label></div></div>
+      <button class="btn y" type="button" id="nuAdd">Kullanıcı ekle</button></div>
+    <div class="card"><h3>Hareket geçmişi</h3><div class="log">${(TEAM.log||[]).map(x=>`<div><span>${esc(fmtDT(x.at))}</span><b>${esc(x.by)}</b><span style="color:var(--ink)">${esc(x.text)}</span></div>`).join('')||'<p class="hint">Henüz kayıt yok.</p>'}</div></div>`;
+}
+const randPw=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+$('#panel').addEventListener('click',async e=>{
+  if(tab!=='team')return;const el=e.target;const post=b=>api('/api/team',{method:'POST',body:JSON.stringify(b)});
+  try{
+    if(el.id==='nuAdd'){await post({action:'add',name:$('#nuName').value,username:$('#nuUser').value,password:$('#nuPw').value,role:$('#nuRole').value});toast('Kullanıcı eklendi.');renderTeam()}
+    if(el.dataset.upw){const pw=prompt('Yeni geçici şifre (en az 8 karakter):',randPw());if(!pw)return;await post({action:'update',id:el.dataset.upw,password:pw});toast('Şifre sıfırlandı. Yeni şifreyi kişiye iletin.');renderTeam()}
+    if(el.dataset.uact){await post({action:'update',id:el.dataset.uact,active:!!el.dataset.on});toast(el.dataset.on?'Erişim açıldı.':'Erişim kapatıldı; açık oturumu da sonlandı.');renderTeam()}
+    if(el.dataset.udel){if(!confirm('Bu kullanıcı silinsin mi?'))return;await post({action:'delete',id:el.dataset.udel});toast('Kullanıcı silindi.');renderTeam()}
+  }catch(err){toast(err.message,true)}
+});
+$('#panel').addEventListener('change',async e=>{if(tab!=='team'||!e.target.dataset.urole)return;
+  try{await api('/api/team',{method:'POST',body:JSON.stringify({action:'update',id:e.target.dataset.urole,role:e.target.value})});toast('Rol güncellendi.');renderTeam()}catch(err){toast(err.message,true)}});
+$('#panel').addEventListener('focusin',e=>{if(e.target.id==='nuPw'&&!e.target.value)e.target.value=randPw()});
 
 /* ---------- başlat ---------- */
 if(token)start();else $('#login').hidden=false;

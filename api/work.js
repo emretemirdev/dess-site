@@ -4,6 +4,8 @@ import { shell, loadContent, igHandle, originOf, sendHtml } from './_layout.js';
 import { SCENES } from './_scenes.js';
 import { md, esc, plain } from '../lib/md.js';
 import { localize, UI, PATHS, CATS } from '../lib/i18n.js';
+import { videoHtml } from '../lib/video.js';
+import { verifyPreview } from './_auth.js';
 
 const okUrl = (u) => (/^(https:\/\/|\/(?!\/))/.test(String(u || '')) ? String(u) : '');
 
@@ -31,6 +33,8 @@ const CSS = `
 .gal{display:grid;gap:clamp(12px,1.6vw,22px);padding-bottom:clamp(50px,7vw,100px)}
 .gal img{display:block;width:100%;height:auto;border-radius:14px;background:#33373A}
 .gal.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin-bottom:clamp(12px,1.6vw,22px)}
+.vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}
 .next{display:block;border-top:1px solid var(--line);padding:clamp(50px,7vw,100px) 0;text-decoration:none}
 .next small{display:block;color:var(--mute);font-size:15px;margin-bottom:10px}
 .next b{display:block;font:900 clamp(44px,9vw,150px)/.95 Poppins,sans-serif;letter-spacing:-.045em;transition:color .3s,transform .5s cubic-bezier(.2,.7,.1,1)}
@@ -70,7 +74,9 @@ export default async function handler(req, res) {
   const U = UI[lang], P = PATHS[lang], CAT = CATS[lang];
   const origin = originOf(req);
   const slug = String(req.query.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
-  const C = localize(await loadContent(), lang);
+  const preview = verifyPreview(req.query.preview);
+  const C = localize(await loadContent({ preview }), lang);
+  const SEO = (C.seo || {}).work || {};
   const ig = igHandle(C);
   const all = (C.projects || []).map((p) => ({
     ...p, id: String(p.id || '').toLowerCase().replace(/[^a-z0-9-]/g, ''), img: okUrl(p.img),
@@ -90,11 +96,11 @@ export default async function handler(req, res) {
       ${defs}
       <script>document.querySelector('.filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.wcard').forEach(c=>c.hidden=!(b.dataset.f==='*'||c.dataset.cats.split(' ').includes(b.dataset.f)))})</script>`;
     return sendHtml(res, 200, shell({
-      lang, origin, ig, current: 'work', css: CSS, alt: altIndex,
-      title: `${U.allWork} | Dess Creative & Studio`,
-      desc: lang === 'en' ? 'Brand identity, social media, photo and video production and 3D/motion work by Dess Creative & Studio.' : 'Dess Creative & Studio’nun marka kimliği, sosyal medya, fotoğraf ve video prodüksiyonu ile 3D/motion işleri.',
+      lang, origin, ig, current: 'work', css: CSS, alt: altIndex, preview, image: okUrl(SEO.image) || undefined,
+      title: SEO.title || `${U.allWork} | Dess Creative & Studio`,
+      desc: SEO.desc || (lang === 'en' ? 'Brand identity, social media, photo and video production and 3D/motion work by Dess Creative & Studio.' : 'Dess Creative & Studio’nun marka kimliği, sosyal medya, fotoğraf ve video prodüksiyonu ile 3D/motion işleri.'),
       url: origin + workIndex, body,
-    }));
+    }), 30, preview);
   }
 
   const i = all.findIndex((p) => p.id === slug);
@@ -107,7 +113,9 @@ export default async function handler(req, res) {
   const p = all[i];
   const nx = all[(i + 1) % all.length];
   const url = origin + P.work(p.id);
-  const desc = p.text || plain(p.approach).slice(0, 160);
+  const desc = p.seoDesc || p.text || plain(p.approach).slice(0, 160);
+  const shareImg = okUrl(p.seoImage) || p.img || p.gallery[0];
+  const video = videoHtml(p.video, { poster: p.img || '', title: p.name });
   const hero = p.img || SCENES.includes(`id="s-${p.id}"`) || !p.gallery.length ? tri(p, U) : `<div class="hero1"><img src="${esc(p.gallery[0])}" alt="${esc(p.name)}"></div>`;
   const gallery = p.img || SCENES.includes(`id="s-${p.id}"`) ? p.gallery : p.gallery.slice(1);
   const back = lang === 'en' ? '/en#isler' : '/#isler';
@@ -122,18 +130,19 @@ export default async function handler(req, res) {
     ${p.challenge ? `<section class="sect"><h2>${U.brief}</h2><div class="prose">${md(p.challenge)}</div></section>` : ''}
     ${p.approach ? `<section class="sect"><h2>${U.did}</h2><div class="prose">${md(p.approach)}</div></section>` : ''}
     ${p.results.length ? `<section class="res" aria-label="${U.results}">${p.results.map((r) => `<div><b>${esc(r.v)}</b><span>${esc(r.l)}</span></div>`).join('')}</section>` : ''}
+    ${video ? `<div class="vid">${video}</div>` : ''}
     ${gallery.length ? `<section class="gal${gallery.length % 2 === 0 && gallery.length > 2 ? ' two' : ''}" aria-label="${U.gallery}">${gallery.map((g) => `<img src="${esc(g)}" alt="${esc(p.name)}" loading="lazy">`).join('')}</section>` : ''}
     <div class="cta wcta"><b>${U.ctaWork}</b><a class="btn dark" href="${lang === 'en' ? '/en#iletisim' : '/#iletisim'}">${U.ctaBtn}</a></div>
     ${nx && nx.id !== p.id ? `<a class="next" href="${P.work(nx.id)}" data-cur="${U.nextCur}"><small>${U.next}</small><b>${esc(nx.name)}</b></a>` : ''}
   </article>${defs}`;
   return sendHtml(res, 200, shell({
-    lang, origin, ig, current: 'work', css: CSS, body, url, type: 'article',
+    lang, origin, ig, current: 'work', css: CSS, body, url, type: 'article', preview,
     alt: { tr: PATHS.tr.work(p.id), en: PATHS.en.work(p.id) },
-    title: `${p.name} | Dess Creative & Studio`, desc, image: p.img || p.gallery[0],
+    title: p.seoTitle || `${p.name} | Dess Creative & Studio`, desc, image: shareImg,
     jsonld: {
       '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.name, description: desc, url,
-      image: (p.img || p.gallery[0]) ? ((p.img || p.gallery[0]).startsWith('/') ? origin : '') + (p.img || p.gallery[0]) : undefined,
+      image: shareImg ? (shareImg.startsWith('/') ? origin : '') + shareImg : undefined,
       creator: { '@type': 'Organization', name: 'Dess Creative & Studio' }, inLanguage: lang,
     },
-  }));
+  }), 30, preview);
 }

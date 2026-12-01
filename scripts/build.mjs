@@ -1,10 +1,10 @@
 // Kaynak dosyalardan türetilen dosyaları üretir. İçerik veya index.html değişince çalıştırın:
 //   node scripts/build.mjs
-// Üretilenler:
-//   - index.html içindeki varsayılan içerik (content-default.json'dan)
+// Ana sayfa şablonu tpl/home.html'dir (api/home.js bunu sunar). Üretilenler:
+//   - tpl/home.html içindeki varsayılan içerik (content-default.json'dan)
+//   - tpl/home-en.html  (İngilizce ana sayfa şablonu; sabit metinler çevrilmiş halde)
 //   - api/_defaults.js  (sunucu sayfaları için varsayılan içerik)
 //   - api/_scenes.js    (proje görseli olmayan işler için çizim sahneleri)
-//   - en/index.html     (İngilizce ana sayfa; sabit metinler çevrilmiş halde)
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -15,10 +15,10 @@ const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recur
 const content = JSON.parse(read('content-default.json'));
 const json = JSON.stringify(content);
 
-// 1) index.html içindeki varsayılan içerik
-let html = read('index.html');
+// 1) şablondaki varsayılan içerik
+let html = read('tpl/home.html');
 html = html.replace(/(<script type="application\/json" id="dess-default">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json.replace(/</g, '\\u003c') + b);
-write('index.html', html);
+write('tpl/home.html', html);
 
 // 2) sunucu için varsayılanlar
 write('api/_defaults.js', `// Otomatik üretildi (scripts/build.mjs). Elle düzenlemeyin; content-default.json'u değiştirin.\nexport default ${json};\n`);
@@ -33,7 +33,7 @@ const EN = {
   'meta.desc': 'Dess Creative &amp; Studio is an Istanbul-based creative agency for social media management, photo and video production, 3D and motion, graphic design and ad management.',
   'nav.work': 'Work', 'nav.about': 'About', 'nav.services': 'Services', 'nav.blog': 'Blog', 'nav.contact': 'Contact',
   'nav.lang': 'TR', 'nav.langLabel': 'Türkçe sürüm', 'nav.quote': 'Get a quote', 'nav.homeLabel': 'Dess Creative &amp; Studio, back to top',
-  'hero.cta': 'Tell us about your project', 'hero.work': 'Our work', 'hero.scroll': 'Scroll',
+  'hero.cta': 'Tell us about your project', 'hero.work': 'Our work', 'hero.scroll': 'Scroll', 'hero.reel': 'Watch the showreel', 'reel.close': 'Close',
   'clients.label': 'Brands we work with', 'work.title': 'Selected work', 'work.filter': 'Filter work',
   'about.tag': 'About', 'about.title': 'Who we are', 'svc.title': 'Services',
   'blog.title': 'From the blog', 'blog.all': 'All posts',
@@ -50,4 +50,4 @@ en = en.replace(/data-t-content="([^"]+)" content="[^"]*"/g, (all, key) => (EN[k
 // bağlantılar
 en = en.replace(/href="\/blog"/g, 'href="/en/blog"').replace(/href="\/kvkk"/g, 'href="/en/privacy"');
 en = en.replace('class="lang" href="/en" hreflang="en" lang="en"', 'class="lang" href="/" hreflang="tr" lang="tr"');
-write('en/index.html', en);
+write('tpl/home-en.html', en);

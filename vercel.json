@@ -5,6 +5,14 @@
   ],
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/api/home"
+    },
+    {
+      "source": "/en",
+      "destination": "/api/home?lang=en"
+    },
+    {
       "source": "/isler",
       "destination": "/api/work"
     },
@@ -38,11 +46,11 @@
     },
     {
       "source": "/kvkk",
-      "destination": "/api/legal"
+      "destination": "/api/blog?page=legal"
     },
     {
       "source": "/en/privacy",
-      "destination": "/api/legal?lang=en"
+      "destination": "/api/blog?page=legal&lang=en"
     },
     {
       "source": "/sitemap.xml",
@@ -71,6 +79,32 @@
           "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
       ]
+    },
+    {
+      "source": "/tpl/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/home.js": {
+      "includeFiles": "tpl/**"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en/index.html",
+      "destination": "/en",
+      "permanent": true
     }
   ]
 }

@@ -3,7 +3,9 @@ import { loadPosts, published, langOf } from './posts.js';
 import { shell, loadContent, igHandle, originOf, sendHtml } from './_layout.js';
 import { logoSvg } from './_logo.js';
 import { md, esc, plain, readMinutes } from '../lib/md.js';
-import { UI, PATHS } from '../lib/i18n.js';
+import { UI, PATHS, localize } from '../lib/i18n.js';
+import { verifyPreview } from './_auth.js';
+import { legalPage } from './_legal.js';
 
 const CSS = `
 .posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 28px;padding-bottom:clamp(80px,10vw,140px)}
@@ -34,40 +36,43 @@ article .cta{max-width:720px;margin:60px auto 0}
 `;
 
 export default async function handler(req, res) {
+  if (req.query.page === 'legal') return legalPage(req, res);
+  const preview = verifyPreview(req.query.preview);
   const lang = req.query.lang === 'en' ? 'en' : 'tr';
   const U = UI[lang], P = PATHS[lang];
   const origin = originOf(req);
   const slug = String(req.query.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
   const fmt = (d) => { try { return new Intl.DateTimeFormat(U.intl, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(d + 'T12:00:00')); } catch { return d; } };
   let all = [], C = {};
-  try { [all, C] = await Promise.all([loadPosts(), loadContent()]); all = published(all); } catch (e) { console.error(e); }
+  try { [all, C] = await Promise.all([loadPosts({ preview }), loadContent({ preview })]); all = published(all, { preview }); } catch (e) { console.error(e); }
+  const SEO = (localize(C, lang).seo || {}).blog || {};
   const ig = igHandle(C);
   const posts = all.filter((p) => langOf(p) === lang);
   const card = (p, big = false) => `<a class="post${big ? ' big' : ''}" href="${P.post(esc(p.slug))}" data-cur="${U.read}">
   <div class="cv">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy">` : logoSvg()}</div>
   <div><span class="meta">${fmt(p.date)} · ${readMinutes(p.body)} ${U.minRead}</span>
   <h2>${esc(p.title)}</h2>${p.excerpt ? `<p>${esc(p.excerpt)}</p>` : ''}</div></a>`;
-  const base = { lang, origin, ig, css: CSS, current: 'blog' };
+  const base = { lang, origin, ig, css: CSS, current: 'blog', preview };
 
   if (!slug) {
     const body = `<div class="wrap"><div class="head"><h1>${U.blogTitle}</h1><p class="lead">${U.blogLead}</p></div>
       ${posts.length ? `<div class="posts">${posts.map((p, i) => card(p, i === 0)).join('')}</div>` : `<p class="empty">${U.blogEmpty}</p>`}</div>`;
-    return sendHtml(res, 200, shell({ ...base, title: `${U.blogTitle} | Dess Creative & Studio`, desc: U.blogDesc, url: origin + P.blog, alt: { tr: '/blog', en: '/en/blog' }, body }));
+    return sendHtml(res, 200, shell({ ...base, title: SEO.title || `${U.blogTitle} | Dess Creative & Studio`, desc: SEO.desc || U.blogDesc, image: SEO.image || undefined, url: origin + P.blog, alt: { tr: '/blog', en: '/en/blog' }, body }), 30, preview);
   }
 
   const p = all.find((x) => x.slug === slug);
   if (p && langOf(p) !== lang) { // yazı diğer dilde: doğru adrese yönlendir
-    res.setHeader('Location', PATHS[langOf(p)].post(p.slug));
+    res.setHeader('Location', PATHS[langOf(p)].post(p.slug) + (preview ? `?preview=${encodeURIComponent(req.query.preview)}` : ''));
     return res.status(308).send('');
   }
   if (!p) {
     return sendHtml(res, 404, shell({
       ...base, title: `${U.postMissing} | Dess Creative & Studio`, desc: U.postMissingLead, url: origin + P.blog, alt: { tr: '/blog', en: '/en/blog' },
       body: `<div class="wrap"><div class="head"><h1>${U.postMissing}</h1><p class="lead">${U.postMissingLead}</p><p style="margin-top:28px"><a class="btn y" href="${P.blog}">${U.allPosts}</a></p></div></div>`,
-    }), 10);
+    }), 10, preview);
   }
   const others = posts.filter((x) => x.slug !== slug).slice(0, 2);
-  const desc = p.excerpt || plain(p.body).slice(0, 160);
+  const desc = p.seoDesc || p.excerpt || plain(p.body).slice(0, 160);
   const url = origin + P.post(p.slug);
   const coverAbs = p.cover ? (p.cover.startsWith('/') ? origin + p.cover : p.cover) : undefined;
   const body = `<article class="wrap">
@@ -80,7 +85,7 @@ export default async function handler(req, res) {
     ${others.length ? `<section class="more"><h2>${U.more}</h2><div class="posts">${others.map((x) => card(x)).join('')}</div></section>` : ''}
   </article>`;
   return sendHtml(res, 200, shell({
-    ...base, title: `${p.title} | Dess Creative & Studio`, desc, url, image: p.cover, type: 'article', body,
+    ...base, title: p.seoTitle || `${p.title} | Dess Creative & Studio`, desc, url, image: p.cover, type: 'article', body,
     alt: { [lang]: P.post(p.slug) },
     jsonld: {
       '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: desc, inLanguage: lang,
@@ -88,5 +93,5 @@ export default async function handler(req, res) {
       author: { '@type': 'Organization', name: 'Dess Creative & Studio' },
       publisher: { '@type': 'Organization', name: 'Dess Creative & Studio' },
     },
-  }));
+  }), 30, preview);
 }

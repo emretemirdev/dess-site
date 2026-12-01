@@ -56,9 +56,9 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}footer a{text-decoration:none}fo
 `;
 
 // İçerik deposundan son içeriği okur; yoksa varsayılanı kullanır (alanlar üst üste bindirilir).
-export async function loadContent() {
+export async function loadContent({ preview = false } = {}) {
   let cur = null;
-  try { cur = await readLatest('content/'); } catch (e) { console.error(e); }
+  try { cur = (preview && (await readLatest('draft/'))) || (await readLatest('content/')); } catch (e) { console.error(e); }
   const o = { ...DEFAULTS };
   if (cur && typeof cur === 'object') for (const k in cur) {
     const v = cur[k];
@@ -71,7 +71,7 @@ export async function loadContent() {
 export const igHandle = (C) => String(C?.contact?.instagram || '').replace(/^@/, '').replace(/[^\w.]/g, '') || 'desscreativeportfolyo';
 export const originOf = (req) => `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
 
-export function shell({ lang = 'tr', title, desc, url, alt = {}, image, type = 'website', jsonld, body, ig, current = '', css = '', origin = '' }) {
+export function shell({ lang = 'tr', title, desc, url, alt = {}, image, type = 'website', jsonld, body, ig, current = '', css = '', origin = '', preview = false }) {
   const U = UI[lang], P = PATHS[lang], other = lang === 'en' ? 'tr' : 'en';
   const home = P.home === '/' ? '/' : P.home;
   const sec = (h) => (lang === 'en' ? `/en${h}` : `/${h}`);
@@ -83,7 +83,7 @@ export function shell({ lang = 'tr', title, desc, url, alt = {}, image, type = '
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
+<meta name="description" content="${esc(desc)}">${preview ? '<meta name="robots" content="noindex">' : ''}
 <link rel="canonical" href="${esc(url)}">${altLinks}
 <meta property="og:type" content="${type}">
 <meta property="og:title" content="${esc(title)}">
@@ -108,15 +108,19 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
   <a class="lang" href="${esc(alt[other] || PATHS[other].home)}" hreflang="${other}" lang="${other}" aria-label="${esc(U.otherLabel)}">${U.other}</a>
   <a class="btn y" href="${sec('#iletisim')}">${U.quote}</a>
 </header>
-<main>${body}</main>
+<main>${body}</main>${preview ? PREVIEW_BAR : ''}
 <footer><div class="wrap"><span>© ${new Date().getFullYear()} Dess Creative &amp; Studio, ${U.footerCity}</span>
 <nav><a href="https://www.instagram.com/${esc(ig)}/" target="_blank" rel="noopener">Instagram</a><a href="${home}">${U.home}</a><a href="${P.blog}">${U.nav.blog}</a><a href="${P.privacy}">${U.privacy}</a></nav></div></footer>
 </body>
 </html>`;
 }
 
-export const sendHtml = (res, code, html, maxAge = 30) => {
+// Önizleme modu: sayfanın altında sabit bir şerit; sitedeki iç bağlantılar önizleme anahtarını taşır.
+export const PREVIEW_BAR = `<div style="position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:200;display:flex;gap:12px;align-items:center;background:#FBEB16;color:#1b1d1e;font:600 14px/1.3 Poppins,sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4)">Önizleme: bu görünüm henüz yayında değil. Yayınlamak için panelde Kaydet'e basın.</div>
+<script>(()=>{const k=new URLSearchParams(location.search).get('preview');if(!k)return;document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname.startsWith('/api'))return;u.searchParams.set('preview',k);a.href=u.href},true)})()</script>`;
+
+export const sendHtml = (res, code, html, maxAge = 30, preview = false) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', `public, s-maxage=${maxAge}, stale-while-revalidate=300`);
+  res.setHeader('Cache-Control', preview ? 'no-store' : `public, s-maxage=${maxAge}, stale-while-revalidate=300`);
   return res.status(code).send(html);
 };

@@ -1,4 +1,4 @@
-// /kvkk (KVKK aydınlatma metni) ve /en/privacy (Privacy notice).
+// /kvkk (KVKK aydınlatma metni) ve /en/privacy (Privacy notice). blog.js üzerinden sunulur (?page=legal).
 // Şirket unvanı, adres ve e-posta panelde "İletişim ve teklif" sekmesinden gelir.
 // Not: Bu metin bir taslaktır; yayına almadan önce bir hukukçunun gözden geçirmesi önerilir.
 import { shell, loadContent, igHandle, originOf, sendHtml } from './_layout.js';
@@ -74,7 +74,7 @@ Under KVKK Art. 11 you have the right to learn whether your data is processed, r
 
 You can send requests to ${c.email ? `**${c.email}**` : 'our contact address'}. We will respond within 30 days.`;
 
-export default async function handler(req, res) {
+export async function legalPage(req, res) {
   const lang = req.query.lang === 'en' ? 'en' : 'tr';
   const origin = originOf(req);
   const C = await loadContent();

@@ -1,35 +1,42 @@
 // Teklif talepleri.
 // POST   (herkese açık) → sihirbazdan gelen talebi şifreleyerek "leads/" altına kaydeder, e-posta bildirimi gönderir
 // GET    (giriş gerekli) → tüm talepler, yeniden eskiye
-// PATCH  (giriş gerekli) → { id, status } talebin durumunu değiştirir
+// PATCH  (giriş gerekli) → { id, status } durum, { id, note } iç not ekler, { id, delNote } not siler
+// PUT    (giriş gerekli) → { templates } hazır yanıt şablonları
 // DELETE (giriş gerekli) → { id } talebi kalıcı olarak siler
 //
-// Talepler kişisel veri içerdiği için AES-256-GCM ile şifrelenir (anahtar AUTH_SECRET'tan türetilir).
+// Talepler, notlar ve şablonlar AES-256-GCM ile şifrelenir (anahtar AUTH_SECRET'tan türetilir; _crypto.js).
 // E-posta bildirimi için Vercel Marketplace'teki Resend entegrasyonu gerekir (RESEND_API_KEY).
-import crypto from 'node:crypto';
 import { put, list, del } from '@vercel/blob';
 import { Resend } from 'resend';
 import { requireAuth } from './_auth.js';
-import { readLatest, writeVersion } from './_store.js';
+import { readLatest } from './_store.js';
+import { seal, open, readSecret, writeSecret } from './_crypto.js';
 import { loadContent } from './_layout.js';
+import { logAction } from './_log.js';
 
 const PREFIX = 'leads/';
-const META = 'leadmeta/';
+const META = 'leadmeta2/'; // şifreli: durumlar, iç notlar, hazır yanıt şablonları
 const STATUSES = ['new', 'contacted', 'offered', 'won', 'lost'];
+const ST_TR = { new: 'Yeni', contacted: 'Görüşüldü', offered: 'Teklif verildi', won: 'Anlaşıldı', lost: 'Olmadı' };
+const DEFAULT_TEMPLATES = [
+  { id: 't1', name: 'İlk dönüş', text: 'Merhaba {ad}, Dess Creative’den yazıyorum. {marka} için talebinizi aldık, teşekkür ederiz. İhtiyaçlarınızı daha iyi anlamak için kısa bir görüşme yapabilir miyiz? Size uygun bir gün ve saat yazarsanız planlayalım.' },
+  { id: 't2', name: 'Toplantı önerisi', text: 'Merhaba {ad}, {marka} için hazırladığımız fikirleri konuşmak isteriz. Şişli’deki stüdyomuzda ya da online görüşebiliriz. Bu hafta hangi gün size uygun?' },
+  { id: 't3', name: 'Teklif gönderildi', text: 'Merhaba {ad}, {marka} için hazırladığımız teklifi e-posta adresinize gönderdik. Aklınıza takılan bir şey olursa buradan yazabilirsiniz.' },
+];
 
-const key = () => crypto.createHash('sha256').update('dess-leads:' + (process.env.AUTH_SECRET || process.env.ADMIN_PASSWORD || '')).digest();
-function seal(obj) {
-  const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv('aes-256-gcm', key(), iv);
-  const data = Buffer.concat([c.update(JSON.stringify(obj), 'utf8'), c.final()]);
-  return JSON.stringify({ v: 1, iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), data: data.toString('base64') });
+async function readMeta() {
+  let m = null;
+  try { m = await readSecret(META, 'leadmeta'); } catch (e) { console.error(e); }
+  if (!m) { // eski şifresiz durum kaydından taşı
+    const old = (await readLatest('leadmeta/').catch(() => null)) || {};
+    m = { status: old.status || {} };
+  }
+  m.status = m.status || {}; m.notes = m.notes || {};
+  if (!Array.isArray(m.templates)) m.templates = DEFAULT_TEMPLATES;
+  return m;
 }
-function open(text) {
-  const o = JSON.parse(text);
-  const d = crypto.createDecipheriv('aes-256-gcm', key(), Buffer.from(o.iv, 'base64'));
-  d.setAuthTag(Buffer.from(o.tag, 'base64'));
-  return JSON.parse(Buffer.concat([d.update(Buffer.from(o.data, 'base64')), d.final()]).toString('utf8'));
-}
+const saveMeta = (m) => writeSecret(META, m, 'leadmeta', 3);
 
 const str = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, n);
 const hits = new Map();
@@ -66,19 +73,19 @@ async function allLeads() {
   let cursor;
   do { const r = await list({ prefix: PREFIX, cursor, limit: 1000 }); blobs.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined; } while (cursor && blobs.length < 1000);
   blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-  const meta = (await readLatest(META)) || {};
+  const meta = await readMeta();
   const out = [];
   for (let i = 0; i < Math.min(blobs.length, 500); i += 20) {
     const part = await Promise.all(blobs.slice(i, i + 20).map(async (b) => {
       try {
         const r = await fetch(b.url, { cache: 'no-store' });
         const lead = open(await r.text());
-        return { ...lead, id: b.pathname, status: meta.status?.[b.pathname] || 'new' };
-      } catch (e) { return { id: b.pathname, at: b.uploadedAt, error: 'Okunamadı (anahtar değişmiş olabilir)', status: 'new' }; }
+        return { ...lead, id: b.pathname, status: meta.status[b.pathname] || 'new', notes: meta.notes[b.pathname] || [] };
+      } catch (e) { return { id: b.pathname, at: b.uploadedAt, error: 'Okunamadı (anahtar değişmiş olabilir)', status: 'new', notes: [] }; }
     }));
     out.push(...part);
   }
-  return out;
+  return { leads: out, templates: meta.templates };
 }
 
 export default async function handler(req, res) {
@@ -105,32 +112,64 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, mail });
     }
 
-    if (!requireAuth(req, res)) return;
+    const user = await requireAuth(req, res);
+    if (!user) return;
     res.setHeader('Cache-Control', 'no-store');
 
-    if (req.method === 'GET') return res.status(200).json({ leads: await allLeads(), email: !!process.env.RESEND_API_KEY });
+    if (req.method === 'GET') return res.status(200).json({ ...(await allLeads()), email: !!process.env.RESEND_API_KEY });
+
+    // Hazır yanıt şablonlarını kaydet
+    if (req.method === 'PUT') {
+      const t = Array.isArray(req.body?.templates) ? req.body.templates : null;
+      if (!t) return res.status(400).json({ error: 'Şablon listesi gerekli.' });
+      const meta = await readMeta();
+      meta.templates = t.slice(0, 20).map((x, i) => ({ id: str(x.id, 20) || 't' + i, name: str(x.name, 60) || 'Şablon', text: str(x.text, 2000) }));
+      await saveMeta(meta);
+      await logAction(user, 'Hazır yanıt şablonlarını güncelledi');
+      return res.status(200).json({ ok: true, templates: meta.templates });
+    }
 
     const id = String(req.body?.id || '');
     if (!id.startsWith(PREFIX)) return res.status(400).json({ error: 'Geçersiz talep.' });
-    const meta = (await readLatest(META)) || { status: {} };
-    meta.status = meta.status || {};
+    const meta = await readMeta();
 
     if (req.method === 'PATCH') {
-      const status = String(req.body?.status || '');
-      if (!STATUSES.includes(status)) return res.status(400).json({ error: 'Geçersiz durum.' });
-      meta.status[id] = status;
-      await writeVersion(META, 'meta.json', meta, 5);
-      return res.status(200).json({ ok: true });
+      const who = req.body?.name ? ` (${str(req.body.name, 60)})` : '';
+      if (req.body?.status != null) {
+        const status = String(req.body.status);
+        if (!STATUSES.includes(status)) return res.status(400).json({ error: 'Geçersiz durum.' });
+        meta.status[id] = status;
+        await saveMeta(meta);
+        await logAction(user, `Talep durumu: ${ST_TR[status]}${who}`);
+        return res.status(200).json({ ok: true });
+      }
+      if (req.body?.note != null) {
+        const text = str(req.body.note, 1000);
+        if (!text) return res.status(400).json({ error: 'Not boş olamaz.' });
+        (meta.notes[id] = meta.notes[id] || []).push({ at: new Date().toISOString(), by: user.name, text });
+        await saveMeta(meta);
+        await logAction(user, `Talebe not ekledi${who}`);
+        return res.status(200).json({ ok: true, notes: meta.notes[id] });
+      }
+      if (req.body?.delNote != null) {
+        const arr = meta.notes[id] || [];
+        arr.splice(Number(req.body.delNote), 1);
+        meta.notes[id] = arr;
+        await saveMeta(meta);
+        return res.status(200).json({ ok: true, notes: arr });
+      }
+      return res.status(400).json({ error: 'Değişiklik belirtilmedi.' });
     }
     if (req.method === 'DELETE') {
       const { blobs } = await list({ prefix: id, limit: 5 });
       const hit = blobs.find((x) => x.pathname === id);
       if (hit) await del(hit.url);
-      delete meta.status[id];
-      await writeVersion(META, 'meta.json', meta, 5);
+      delete meta.status[id]; delete meta.notes[id];
+      await saveMeta(meta);
+      await logAction(user, `Talebi sildi${req.body?.name ? ` (${str(req.body.name, 60)})` : ''}`);
       return res.status(200).json({ ok: true });
     }
-    res.setHeader('Allow', 'GET, POST, PATCH, DELETE');
+    res.setHeader('Allow', 'GET, POST, PUT, PATCH, DELETE');
     return res.status(405).json({ error: 'Desteklenmeyen istek' });
   } catch (e) {
     console.error(e);

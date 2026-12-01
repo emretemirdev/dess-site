@@ -4,17 +4,19 @@
 
 | Dosya | Ne işe yarar |
 |---|---|
-| `index.html` | Site. İçeriği `/api/content`'ten okur; içerik yoksa kendi içindeki varsayılan metinleri kullanır. |
+| `tpl/home.html` | Ana sayfa şablonu. `api/home.js` bunu güncel içerik ve SEO etiketleriyle doldurup `/` adresinde sunar. `tpl/home-en.html` İngilizcesidir (üretilir). |
 | `admin/index.html` | Yönetim paneli (`siteadresi.com/admin`). |
-| `api/login.js` | Panel şifresini kontrol eder, 12 saatlik oturum anahtarı verir. |
-| `api/content.js` | İçeriği okur (herkese açık) ve kaydeder (yalnızca giriş yapılmışsa). Son 10 kayıt yedek olarak saklanır. |
-| `api/upload.js` | Panelden yüklenen görselleri Vercel Blob'a kaydeder. |
+| `api/login.js` | Kullanıcı adı + şifreyle giriş, 12 saatlik oturum anahtarı. |
+| `api/team.js` | Ekip üyeleri (ekle, rol, şifre sıfırla, erişimi kapat) ve hareket geçmişi. |
+| `api/home.js` | Ana sayfayı sunucuda üretir (SEO, paylaşım görseli, önizleme). |
+| `api/media.js` | Görsel/video yükleme, kütüphane listesi, silme; büyük dosyalar doğrudan depoya yüklenir. |
+| `api/content.js` | İçeriği okur ve kaydeder. Son 20 kayıt geçmiş olarak saklanır; önizleme taslağı da buradan. |
 | `api/posts.js` | Blog yazılarını okur ve kaydeder (taslaklar yalnızca panelde görünür). |
 | `api/blog.js` | `/blog` ve `/blog/yazi-adresi` sayfalarını sunucuda üretir (Google ve paylaşım önizlemeleri için). |
 | `api/sitemap.js` | `/sitemap.xml` — Google için site haritası (iki dil, işler ve yazılar dahil). |
 | `api/work.js` | `/isler`, `/isler/proje-adresi` ve İngilizceleri `/en/work/...` sayfalarını sunucuda üretir. |
 | `api/leads.js` | Teklif sihirbazından gelen talepleri şifreleyerek kaydeder, e-posta bildirimi gönderir; panelde listeler. |
-| `api/legal.js` | `/kvkk` aydınlatma metni ve `/en/privacy`. |
+| `api/_legal.js` | `/kvkk` aydınlatma metni ve `/en/privacy` (blog.js üzerinden sunulur). |
 | `api/_layout.js` | Sunucu sayfalarının ortak menüsü, alt bilgisi ve stilleri. |
 | `api/_seed-posts.js` | İlk blog yazıları; panelden ilk "Kaydet"te depoya taşınır. |
 | `lib/i18n.js` | İki dil desteği: İngilizce çevirileri Türkçe içeriğin üstüne bindirir, sabit metinler. |
@@ -24,7 +26,7 @@
 | `content-default.json` | Varsayılan içerik (TR + `en` altında İngilizce). Panel ilk açılışta bunu temel alır. |
 | `scripts/build.mjs` | `index.html`, `en/index.html`, `api/_defaults.js`, `api/_scenes.js` dosyalarını üretir. |
 
-> **Geliştirici notu:** `content-default.json` veya `index.html` değiştiğinde `node scripts/build.mjs` çalıştırıp çıkan dosyaları da gönderin. İngilizce ana sayfa (`en/index.html`) bu komutla üretilir; elle düzenlemeyin.
+> **Geliştirici notu:** `content-default.json` veya `tpl/home.html` değiştiğinde `node scripts/build.mjs` çalıştırıp çıkan dosyaları da gönderin. `tpl/home-en.html` bu komutla üretilir; elle düzenlemeyin. Vercel Hobby planında en fazla 12 API fonksiyonu olabilir (şu an 10).
 
 ## Vercel'e kurulum (bir kerelik)
 
@@ -73,7 +75,18 @@ Proje → **Analytics** sekmesi → **Enable**. Çerez kullanmaz. Hangi sayfalar
 
 ## Panelin kullanımı
 
-`siteadresi.com/admin` → şifre → düzenle → **Kaydet** (veya Ctrl/Cmd + S).
+`siteadresi.com/admin` → kullanıcı adı + şifre → düzenle → **Kaydet** (veya Ctrl/Cmd + S).
+
+- **Giriş:** Ana yönetici kullanıcı adı `yonetici` (boş da bırakılabilir), şifresi Vercel'deki `ADMIN_PASSWORD`. Diğer çalışanlar için **Ekip ve geçmiş** sekmesinden ayrı kullanıcı açılır.
+- **Roller:** Editör içerik, blog, talepler ve görselleri düzenler. Yönetici ayrıca ekibi yönetir ve hareket geçmişini görür.
+- **Önizle:** Kaydetmeden, değişikliklerin sitede nasıl görüneceğini yeni sekmede açar (bağlantı 1 saat geçerli, Google'a kapalı).
+- **Geçmiş:** Son 20 kaydı kimin, ne zaman yaptığını gösterir. "Bu sürümü aç" eski hali panele yükler; siteye dönmesi için Kaydet'e basılır.
+- **SEO:** Ana sayfa, işler ve blog için Google başlığı, açıklaması ve paylaşım görseli. Her iş ve yazının kendi SEO alanı kendi ekranında.
+- **Görseller:** Yüklenen tüm dosyalar, kullanılıp kullanılmadıkları ve boyutları. Kullanılmayanlar topluca silinebilir. Görsel alanlarındaki "Kütüphaneden seç" ile tekrar kullanılır.
+- **Showreel:** Metinler ve showreel sekmesinde YouTube/Vimeo bağlantısı ya da video dosyası (300 MB'a kadar). Doluysa ana sayfada "Showreel'i izle" düğmesi çıkar. İşlere de ayrı video eklenebilir.
+- **Müşteriler:** Her müşteriye logo (saydam PNG önerilir) ve "Beyaz göster" seçeneği.
+- **Zamanlı yayın:** Blogda "Yayında" işaretli bir yazının tarihi ileri bir gün seçilirse, yazı o gün İstanbul saatiyle kendiliğinden yayına girer.
+- **Talepler:** Durum, iç notlar (müşteri görmez) ve hazır yanıt şablonları. Şablonda `{ad}` ve `{marka}` otomatik doldurulur; WhatsApp'ta veya e-postada tek tıkla açılır.
 
 - **Dil (TR / EN):** Üst çubuktaki düğmeyle İngilizce metinlere geçilir. İngilizce modda yalnızca çeviri yapılır; boş bırakılan alanlarda İngilizce sitede Türkçe metin görünür.
 - **Talepler:** Sitedeki teklif sihirbazından gelen talepler. Durumu (Yeni, Görüşüldü, Teklif verildi, Anlaşıldı, Olmadı) seçin, telefon/WhatsApp/e-postaya tek tıkla ulaşın, CSV olarak indirin. Talepler şifreli saklanır; `AUTH_SECRET` değiştirilirse eski talepler okunamaz.
@@ -93,4 +106,4 @@ Kaydettikten sonra site birkaç saniye içinde güncellenir.
 - Proje sayfalarından ana sayfaya geçişte görsel büyüyerek dönüşür (View Transitions; Chrome, Edge ve Safari 18.2+). Diğer tarayıcılarda normal sayfa geçişi olur.
 - Site yayına girince Google Search Console'a `alanadi.com/sitemap.xml` adresini ekleyin; blog yazıları daha hızlı bulunur.
 - Görsel yükleme sınırı 4 MB'tır (Vercel fonksiyon sınırı nedeniyle); panel görselleri bunun altına otomatik küçültür.
-- Bir kayıt yanlışlıkla bozulursa son 10 sürüm Blob deposunda `content/` klasöründe durur.
+- Talepler, notlar, kullanıcılar ve hareket geçmişi depoda şifreli saklanır. `AUTH_SECRET` değiştirilirse bunlar okunamaz hale gelir; değiştirmeyin.

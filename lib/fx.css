@@ -1,9 +1,10 @@
-/* Akıllı imleç: data-cur="Etiket" olan öğelerin üzerinde büyür ve etiketi gösterir */
-.cur{position:fixed;left:0;top:0;z-index:95;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#FBEB16;pointer-events:none;display:grid;place-items:center;color:#151718;font:700 15px/1.1 Poppins,sans-serif;text-align:center;transition:width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),margin .35s cubic-bezier(.2,.8,.2,1),opacity .2s,scale .15s;opacity:0}
+/* Akıllı imleç: fareyi yumuşak sarı bir ışıltı takip eder; data-cur="Etiket" olan öğelerin üzerinde küçük bir etiket gösterir */
+.cur{position:fixed;left:0;top:0;z-index:95;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .2s}
 .cur.on{opacity:1}
-.cur span{opacity:0;transition:opacity .2s;padding:0 10px;white-space:nowrap}
-.cur i{position:absolute;right:20px;top:22px;width:10px;height:10px;border-top:2px solid currentColor;border-right:2px solid currentColor;opacity:0;transition:opacity .2s}
-.cur.big{width:104px;height:104px;margin:-52px 0 0 -52px}
-.cur.big span,.cur.big i{opacity:1}
-.cur.down{scale:.88}
+.cur::before{content:"";position:absolute;left:0;top:0;width:40px;height:40px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(251,235,22,.5) 0,rgba(251,235,22,.18) 38%,rgba(251,235,22,0) 70%);transition:scale .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.cur span{position:absolute;left:0;top:0;translate:-50% -50%;padding:7px 12px;border-radius:999px;background:#FBEB16;color:#151718;font:500 12px/1 Poppins,sans-serif;letter-spacing:.02em;white-space:nowrap;opacity:0;scale:.6;transition:opacity .2s,scale .25s cubic-bezier(.2,.8,.2,1)}
+.cur i{display:none}
+.cur.big::before{scale:1.9;opacity:.55}
+.cur.big span{opacity:1;scale:1}
+.cur.down::before{scale:.75}
 @media(pointer:coarse),(prefers-reduced-motion:reduce){.cur{display:none}}

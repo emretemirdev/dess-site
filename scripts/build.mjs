@@ -38,7 +38,7 @@ const EN = {
   'about.tag': 'About', 'about.title': 'Who we are', 'svc.title': 'Services',
   'blog.title': 'From the blog', 'blog.all': 'All posts',
   'contact.intro': 'Answer a few quick questions and your request goes straight to our team. We’ll get back to you shortly.',
-  'contact.ig': 'Message us on Instagram', 'wiz.label': 'Quote wizard', 'wiz.back': 'Back',
+  'contact.ig': 'Message us on Instagram', 'contact.sub': 'Get in touch', 'contact.mail': 'Email', 'wiz.label': 'Quote wizard', 'wiz.back': 'Back',
   'foot.city': 'Şişli / Istanbul', 'foot.privacy': 'Privacy', 'foot.top': 'Back to top',
 };
 let en = html.replace('<html lang="tr"', '<html lang="en"');
